@@ -17,12 +17,11 @@ State the most important reason for the score, or the strongest criterion if the
 was no deduction. This is a rubric score, not a probability of success. Below
 80/100, recommend `Regenerate`. If access or information is missing, name it.
 
-- `Run`: Only on explicit approval in a later user turn, execute the active pending
-  candidate (the most recently displayed candidate, unless cancelled or superseded by
-  a task switch). Keep all separate approvals for external writes and other restricted
-  actions.
+- `Run`: Only on explicit approval in a later user turn that includes the full
+  candidate (for example, `Run: <candidate text>`). Execute only the candidate text
+  included in that turn; a bare `Run` is not approval. Keep separate approvals for
+  external writes and other restricted actions.
 - `Regenerate`: Rewrite from the original task using the previous score's reason
   as feedback. Score and display the new candidate, then wait again.
 - `Cancel`: Discard the pending candidate. If the user switches tasks, discard it
-  as well. If no active pending candidate is available, ask for a new preview before
-  running.
+  as well. Require a fresh preview and explicit candidate resubmission before running.

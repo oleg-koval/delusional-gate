@@ -29,7 +29,8 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 7. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
 
 On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
-For other agents, load the skill and use plain-text `Run`, `Regenerate`, and `Cancel` replies in the same conversation.
+For other agents, load the skill and use `Run: <candidate text>`, `Regenerate`, and
+`Cancel` replies. A bare `Run` does not approve a previous candidate.
 
 When using the skill directly, the preview includes a readiness score out of 100,
 based on the candidate and current session. In the automatic hook flow, the host
