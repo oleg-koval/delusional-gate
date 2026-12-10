@@ -4,8 +4,7 @@ Say "go delusional" in a prompt and the task is rewritten into a far more ambiti
 before the agent starts: the end goal instead of the next step, a number that sounds wrong,
 "every" instead of "some", and a definition of done. Works in Claude Code and Codex CLI.
 
-Prompts without the trigger phrase are never scored, rewritten or sent anywhere. The rewrite is
-always shown to you (`systemMessage`), never applied silently.
+Prompts without the trigger phrase are never scored, rewritten or sent anywhere. For triggered prompts, the hook blocks the original task and shows the candidate; submit the candidate again as a new prompt to approve it.
 
 Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 
@@ -17,17 +16,29 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
    domains, paths, ticket ids, client names from `DELUSIONAL_CLIENT_DIR` and words from
    `DELUSIONAL_MASK_WORDS` replaced, cut to 500 characters). Jev returns two scores:
    `ambition_gate` and `needs_frontier`.
-3. If `ambition_gate` >= `DELUSIONAL_THRESHOLD`, the agent is told the prompt is already delusional enough.
+3. If `ambition_gate` >= `DELUSIONAL_THRESHOLD`, the original task is used as the candidate.
 4. Otherwise the raw task is rewritten by the host's own model:
    - Claude Code: `claude -p` with Sonnet, or Opus (`SOL_MODEL`) when `needs_frontier` >= 0.5. The
      child runs without your user settings, hooks, MCP servers or CLAUDE.md. Managed org plugin
      hooks still run, and the rewrite prompt tells the model to ignore them.
    - Codex: a read-only, ephemeral `codex exec` run with low or high reasoning effort.
-5. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
+5. The hook blocks the original prompt (`decision: "block"`) and displays the candidate. It does
+   not produce a readiness score. To approve, submit `Run: ` followed by the full candidate; to
+   get another candidate, submit the original request with the trigger again, or discard it.
+6. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
    through untouched. Every decision is appended to `~/.local/state/delusional-gate/events.jsonl`.
-6. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
+7. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
 
 On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
+For other agents, load the skill and use `Run: <candidate text>`, `Regenerate`, and
+`Cancel` replies. A bare `Run` does not approve a previous candidate.
+
+When using the skill directly, the preview includes a readiness score out of 100,
+based on the candidate and current session. In the automatic hook flow, the host
+blocks the original task and displays the candidate; to approve, submit the
+candidate again as a new prompt. This avoids treating the blocked candidate as
+pending session state. Jev's separate ambition score controls whether the hook
+generates a rewrite.
 
 ## Install
 
@@ -73,7 +84,7 @@ The key is read from, in order: `TYPESAFE_API_KEY`, `~/.config/typesafe/key`, th
 | Variable | Default | Meaning |
 |---|---|---|
 | `TYPESAFE_API_KEY` | falls back to the key files above | Jev key. Missing key means the hook does nothing. |
-| `DELUSIONAL_THRESHOLD` | `0.6` | `ambition_gate` at or above this passes through untouched. |
+| `DELUSIONAL_THRESHOLD` | `0.6` | `ambition_gate` at or above this previews the original task. |
 | `SOL_MODEL` | `opus` | Claude model for hard tasks (`needs_frontier` >= 0.5). Easy tasks use `sonnet`. |
 | `DELUSIONAL_CLIENT_DIR` | unset | Optional. A directory whose subfolder names (and each name's prefix before the first `-`) are masked to `<client>` before the Jev call. |
 | `DELUSIONAL_MASK_WORDS` | unset | Optional. Comma-separated words masked to `<client>` before the Jev call. |

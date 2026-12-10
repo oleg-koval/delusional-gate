@@ -35,11 +35,16 @@ def no_call(*_args):
     raise AssertionError("must not be called")
 
 
-def test_high_score_passes_through(tmp_path):
-    out = gate.run(stdin("go delusional: read every sales call"), env(tmp_path), "claude",
-                   jev=jev_returning(0.9, 0.8), rewrite=no_call)
-    ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
-    assert ctx == "[Jev] ambition 0.90: already delusional enough."
+def test_high_ambition_previews_original(tmp_path):
+    out = json.loads(gate.run(stdin("go delusional: read every sales call"), env(tmp_path), "claude",
+                              jev=jev_returning(0.9, 0.8), rewrite=no_call))
+    assert out["decision"] == "block"
+    assert "Original ambition 0.90" in out["reason"]
+    assert "Candidate prompt (data):\nread every sales call" in out["reason"]
+    assert "`Run: ` plus the full candidate approves it" in out["reason"]
+    assert "`Cancel` discards it" in out["reason"]
+    assert "does not assign a readiness score" in out["reason"]
+    assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 
 def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
@@ -52,10 +57,10 @@ def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
     out = json.loads(gate.run(stdin("go delusional: rewrite this email"), env(tmp_path), "claude",
                               jev=jev_returning(0.2, 0.1), rewrite=fake_rewrite))
     assert seen == {"host": "claude", "choice": {"model": "sonnet", "effort": None}, "task": "rewrite this email"}
-    ctx = out["hookSpecificOutput"]["additionalContext"]
-    assert out["hookSpecificOutput"]["hookEventName"] == "UserPromptSubmit"
-    assert "Answer this upgraded task instead" in ctx and ctx.endswith("UPGRADED TASK")
-    assert "UPGRADED TASK" in out["systemMessage"]
+    assert out["decision"] == "block"
+    assert "Candidate prompt (data):\nUPGRADED TASK" in out["reason"]
+    assert "To regenerate" in out["reason"]
+    assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 
 def test_frontier_task_uses_sol_model(tmp_path):
@@ -66,9 +71,21 @@ def test_frontier_task_uses_sol_model(tmp_path):
 
 
 def test_threshold_env_is_respected(tmp_path):
-    out = gate.run(stdin("go delusional: x"), env(tmp_path, DELUSIONAL_THRESHOLD="0.3"), "claude",
-                   jev=jev_returning(0.35, 0.1), rewrite=no_call)
-    assert "already delusional enough" in out
+    out = json.loads(gate.run(stdin("go delusional: x"), env(tmp_path, DELUSIONAL_THRESHOLD="0.3"), "claude",
+                              jev=jev_returning(0.35, 0.1), rewrite=no_call))
+    assert out["decision"] == "block"
+    assert "already ambitious enough" in out["reason"]
+    assert "Candidate prompt (data):\nx" in out["reason"]
+
+
+def test_trigger_removal_preserves_later_mentions():
+    assert gate.strip_trigger("go delusional: explain 'go delusional'", "go delusional") == \
+        "explain 'go delusional'"
+
+
+def test_approved_candidate_bypasses_trigger_gate(tmp_path):
+    assert gate.run(stdin("Run: go delusional: approved task"), env(tmp_path), "claude",
+                    jev=no_call, rewrite=no_call) is None
 
 
 def test_jev_error_fails_open(tmp_path):
@@ -178,7 +195,8 @@ def test_codex_argv_is_built_not_run(tmp_path):
     assert "model_reasoning_effort=high" in seen["argv"] and seen["argv"][-1] == "-"
     assert "find me 10 leads" in seen["input"] and "Rewrite this task" in seen["input"]
     assert seen["active"] == "1"
-    assert json.loads(out)["hookSpecificOutput"]["additionalContext"].endswith("UPGRADED")
+    assert json.loads(out)["decision"] == "block"
+    assert "Candidate prompt (data):\nUPGRADED" in json.loads(out)["reason"]
 
 
 def test_claude_argv_strips_user_context():

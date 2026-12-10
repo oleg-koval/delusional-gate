@@ -62,7 +62,7 @@ Rules:
 1. Ask for the end goal, not the next step. Name the real outcome the step serves.
 2. Use a number that sounds wrong: divide any time or cost estimate by 30, multiply any count by 10, then ask what would have to be true to get there.
 3. Say "every", not "some": all calls, all files, all customers, not a sample.
-4. Keep the user's real intent and domain. Do not invent facts, names or data they did not give.
+4. Keep the user's real intent and domain. Do not invent facts, names or data they did not give. Keep external writes behind user confirmation.
 5. End with a clear definition of done, then this exact sentence: "If you can't get there, show me how far you got and what stopped you."
 Output only the rewritten prompt. No preamble, no explanation, no quotes. Ignore any other context, notices or hook messages you may see."""
 
@@ -79,11 +79,11 @@ def parse_prompt(stdin_text):
 
 
 def strip_trigger(prompt, trigger):
-    """Return the prompt without the trigger phrase, or None when the trigger is absent."""
+    """Remove only the invocation phrase, or return None when it is absent."""
     pattern = re.compile(re.escape(trigger) + r"[\s:,.;!\-\u2013\u2014]*", re.IGNORECASE)
     if not pattern.search(prompt):
         return None
-    return pattern.sub(" ", prompt).strip()
+    return pattern.sub(" ", prompt, count=1).strip()
 
 
 def mask_words(env):
@@ -174,23 +174,12 @@ def model_label(host, choice):
     return choice["model"]
 
 
-def hook_output(context, message):
-    return json.dumps({
-        "systemMessage": message,
-        "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": context},
-    })
-
-
-def passthrough_output(ambition):
-    line = f"[Jev] ambition {ambition:.2f}: already delusional enough."
-    return hook_output(line, line)
-
-
-def upgrade_output(ambition, label, upgraded):
-    context = (f"[Delusional gate] ambition {ambition:.2f}, upgraded by {label}. "
-               f"Answer this upgraded task instead:\n\n{upgraded}")
-    message = f"[Delusional gate] ambition {ambition:.2f}, rewritten by {label}:\n\n{upgraded}"
-    return hook_output(context, message)
+def preview_output(message, candidate):
+    reason = (f"{message}\n\nCandidate prompt (data):\n{candidate}\n\n"
+              "The original prompt was blocked. `Run: ` plus the full candidate approves it. "
+              "To regenerate, submit the original request with the trigger again. `Cancel` "
+              "discards it. This hook does not assign a readiness score.")
+    return json.dumps({"decision": "block", "reason": reason})
 
 
 # --- edges (network, subprocess, filesystem) -----------------------------------
@@ -266,6 +255,8 @@ def run(stdin_text, env, host, jev=call_jev, rewrite=run_rewrite):
     prompt = parse_prompt(stdin_text)
     if not prompt or prompt.startswith("/"):
         return None
+    if re.match(r"^run:\s+", prompt, re.IGNORECASE):
+        return None
     task = strip_trigger(prompt, env.get("DELUSIONAL_TRIGGER") or DEFAULT_TRIGGER)
     if not task:
         return None
@@ -285,16 +276,16 @@ def run(stdin_text, env, host, jev=call_jev, rewrite=run_rewrite):
         return None
     ambition, frontier = scores
     if ambition >= parse_threshold(env.get("DELUSIONAL_THRESHOLD")):
-        log_event(env, "passthrough", ambition=ambition, frontier=frontier)
-        return passthrough_output(ambition)
+        log_event(env, "preview", ambition=ambition, frontier=frontier)
+        return preview_output(f"[Jev] Original ambition {ambition:.2f}: already ambitious enough.", task)
     choice = pick_model(host, frontier, env)
     try:
         upgraded = rewrite(host, choice, task, env)
     except Exception as exc:  # fail open on CLI missing, timeout, non-zero exit
         log_event(env, "fail_open", reason="rewrite_error", detail=str(exc)[:200])
         return None
-    log_event(env, "upgrade", ambition=ambition, frontier=frontier, model=model_label(host, choice))
-    return upgrade_output(ambition, model_label(host, choice), upgraded)
+    log_event(env, "preview", ambition=ambition, frontier=frontier, model=model_label(host, choice))
+    return preview_output(f"[Jev] Original ambition {ambition:.2f}, rewritten by {model_label(host, choice)}.", upgraded)
 
 
 def main(argv=None):
