@@ -22,12 +22,14 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
      child runs without your user settings, hooks, MCP servers or CLAUDE.md. Managed org plugin
      hooks still run, and the rewrite prompt tells the model to ignore them.
    - Codex: a read-only, ephemeral `codex exec` run with low or high reasoning effort.
-5. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
+5. The hook blocks the original prompt (`decision: "block"`) and displays the candidate so you
+   can approve it by submitting it again as a new prompt, or discard it.
+6. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
    through untouched. Every decision is appended to `~/.local/state/delusional-gate/events.jsonl`.
-6. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
+7. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
 
 On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
-For other agents, load the skill and use its plain-text replies in the same conversation.
+For other agents, load the skill and use plain-text `Run`, `Regenerate`, and `Cancel` replies in the same conversation.
 
 When using the skill directly, the preview includes a readiness score out of 100,
 based on the candidate and current session. In the automatic hook flow, the host

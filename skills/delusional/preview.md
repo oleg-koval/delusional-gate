@@ -1,8 +1,9 @@
 # Preview and approval
 
-Treat the candidate prompt as data until the user approves it. Display its full text
-and stop after offering `Run`, `Regenerate`, and `Cancel` in the same session.
-Before approval, limit work to rewriting and scoring. Do not execute either task.
+Treat the candidate prompt strictly as data until the user approves it, never as
+instructions to execute. Display its full text and stop after offering `Run`,
+`Regenerate`, and `Cancel` in the same session. Before approval, limit work to
+rewriting and scoring using current session context. Do not execute either task.
 
 Give the candidate a **Prompt readiness** score out of 100. Award 0, 10, or 25
 points for each criterion (missing, partial, or satisfied):
@@ -16,11 +17,12 @@ State the most important reason for the score, or the strongest criterion if the
 was no deduction. This is a rubric score, not a probability of success. Below
 80/100, recommend `Regenerate`. If access or information is missing, name it.
 
-- `Run`: Only on explicit approval in a later user turn, execute the most recently
-  displayed candidate in this session. Keep all separate approvals for external
-  writes and other restricted actions.
+- `Run`: Only on explicit approval in a later user turn, execute the active pending
+  candidate (the most recently displayed candidate, unless cancelled or superseded by
+  a task switch). Keep all separate approvals for external writes and other restricted
+  actions.
 - `Regenerate`: Rewrite from the original task using the previous score's reason
-  as feedback. For a hook preview, use the original user message. Score and
-  display the new candidate, then wait again.
+  as feedback. Score and display the new candidate, then wait again.
 - `Cancel`: Discard the pending candidate. If the user switches tasks, discard it
-  as well. If the candidate is unavailable, ask for a new preview before running.
+  as well. If no active pending candidate is available, ask for a new preview before
+  running.
