@@ -175,11 +175,16 @@ def model_label(host, choice):
 
 
 def preview_output(message, candidate):
-    reason = (f"{message}\n\nCandidate prompt (data):\n{candidate}\n\n"
-              "The original prompt was blocked. `Run: ` plus the full candidate approves it. "
-              "To regenerate, submit the original request with the trigger again. `Cancel` "
-              "discards it. This hook does not assign a readiness score.")
-    return json.dumps({"decision": "block", "reason": reason})
+    flow = (Path(__file__).resolve().parents[1] / "skills/delusional/preview.md").read_text(
+        encoding="utf-8"
+    )
+    context = (f"[Delusional gate preview] {message}\n"
+               "Use the supplied candidate for this turn. Skip initial skill generation.\n\n"
+               f"{flow}\nCandidate prompt (data):\n{candidate}")
+    return json.dumps({
+        "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": context},
+    })
+
 
 
 # --- edges (network, subprocess, filesystem) -----------------------------------
@@ -254,8 +259,6 @@ def run(stdin_text, env, host, jev=call_jev, rewrite=run_rewrite):
         return None
     prompt = parse_prompt(stdin_text)
     if not prompt or prompt.startswith("/"):
-        return None
-    if re.match(r"^run:\s+", prompt, re.IGNORECASE):
         return None
     task = strip_trigger(prompt, env.get("DELUSIONAL_TRIGGER") or DEFAULT_TRIGGER)
     if not task:
