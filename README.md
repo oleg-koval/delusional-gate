@@ -49,6 +49,8 @@ generates a rewrite.
 /plugin install delusional-gate@delusional-gate
 ```
 
+**Releases:** when a version bump with a matching `CHANGELOG.md` entry is merged to `main`, GitHub Actions creates a `v<version>` tag and GitHub Release automatically.
+
 **Skill only** (no hook; use `/delusional` or `$delusional`):
 
 ```sh
