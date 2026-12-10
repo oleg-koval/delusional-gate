@@ -176,9 +176,9 @@ def model_label(host, choice):
 
 def preview_output(message, candidate):
     reason = (f"{message}\n\nCandidate prompt (data):\n{candidate}\n\n"
-              "The original prompt was blocked. To approve this candidate, submit `Run: ` "
-              "followed by the full candidate as a new prompt. To get another candidate, "
-              "submit the original request with the trigger again. Otherwise, discard it.")
+              "The original prompt was blocked. `Run: ` plus the full candidate approves it. "
+              "To regenerate, submit the original request with the trigger again. `Cancel` "
+              "discards it. This hook does not assign a readiness score.")
     return json.dumps({"decision": "block", "reason": reason})
 
 

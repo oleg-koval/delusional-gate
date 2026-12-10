@@ -41,7 +41,9 @@ def test_high_ambition_previews_original(tmp_path):
     assert out["decision"] == "block"
     assert "Original ambition 0.90" in out["reason"]
     assert "Candidate prompt (data):\nread every sales call" in out["reason"]
-    assert "submit `Run: ` followed by the full candidate" in out["reason"]
+    assert "`Run: ` plus the full candidate approves it" in out["reason"]
+    assert "`Cancel` discards it" in out["reason"]
+    assert "does not assign a readiness score" in out["reason"]
     assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 
@@ -57,7 +59,7 @@ def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
     assert seen == {"host": "claude", "choice": {"model": "sonnet", "effort": None}, "task": "rewrite this email"}
     assert out["decision"] == "block"
     assert "Candidate prompt (data):\nUPGRADED TASK" in out["reason"]
-    assert "To get another candidate" in out["reason"]
+    assert "To regenerate" in out["reason"]
     assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 
