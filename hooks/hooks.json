@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/example-skill/scripts/preflight.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "skill-starter",
+  "owner": {
+    "name": "<YOUR NAME>"
+  },
+  "plugins": [
+    {
+      "name": "example-skill",
+      "source": "./",
+      "description": "One sentence on what this plugin does."
+    }
+  ]
+}

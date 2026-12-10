@@ -1,0 +1,9 @@
+{
+  "name": "example-skill",
+  "description": "One sentence on what this plugin does.",
+  "version": "0.1.0",
+  "author": {
+    "name": "<YOUR NAME>"
+  },
+  "license": "MIT"
+}
