@@ -1,6 +1,6 @@
 ---
 name: delusional
-description: Rewrite the user's task into a far more ambitious ("delusional") version - end goal instead of next step, a number that sounds wrong, every instead of some, a definition of done. Use when the user says "go delusional", "make this delusional", or asks to upgrade a prompt's ambition. Outputs only the rewritten prompt.
+description: Rewrite the user's task into a far more ambitious ("delusional") version - end goal instead of next step, a number that sounds wrong, every instead of some, a definition of done. Use when the user says "go delusional", "make this delusional", or asks to upgrade a prompt's ambition. Previews the rewrite, scores its readiness, and offers to run it in the current session.
 ---
 
 # Delusional rewrite
@@ -15,7 +15,7 @@ no key: on exit 1, show the one-line notice it prints and continue. The key only
 ## Rewrite
 
 Take the task the user gave (the text after "go delusional", or their last request if none
-follows) and rewrite it. Do not start the task. Output only the rewritten prompt.
+follows) and rewrite it. Then read and follow [the preview and approval flow](preview.md).
 
 Rules:
 
@@ -27,5 +27,3 @@ Rules:
    did not give. If the task writes to an external system, keep that write behind a review step.
 5. **Close.** End with a clear definition of done, then exactly:
    "If you can't get there, show me how far you got and what stopped you."
-
-Output format: the rewritten prompt as plain text. No preamble, no explanation, no quotes.

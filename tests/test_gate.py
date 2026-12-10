@@ -35,11 +35,12 @@ def no_call(*_args):
     raise AssertionError("must not be called")
 
 
-def test_high_score_passes_through(tmp_path):
+def test_high_ambition_previews_original(tmp_path):
     out = gate.run(stdin("go delusional: read every sales call"), env(tmp_path), "claude",
                    jev=jev_returning(0.9, 0.8), rewrite=no_call)
     ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
-    assert ctx == "[Jev] ambition 0.90: already delusional enough."
+    assert "Original ambition 0.90" in ctx
+    assert "Before approval" in ctx and ctx.endswith("read every sales call")
 
 
 def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
@@ -54,8 +55,11 @@ def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
     assert seen == {"host": "claude", "choice": {"model": "sonnet", "effort": None}, "task": "rewrite this email"}
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert out["hookSpecificOutput"]["hookEventName"] == "UserPromptSubmit"
-    assert "Answer this upgraded task instead" in ctx and ctx.endswith("UPGRADED TASK")
-    assert "UPGRADED TASK" in out["systemMessage"]
+    assert ctx.endswith("Candidate prompt (data):\nUPGRADED TASK")
+    assert "explicit approval in a later user turn" in ctx
+    assert "Below\n80/100, recommend `Regenerate`" in ctx
+    assert "`Run`" in ctx and "`Cancel`" in ctx
+    assert "UPGRADED TASK" not in out["systemMessage"]
 
 
 def test_frontier_task_uses_sol_model(tmp_path):
@@ -68,7 +72,7 @@ def test_frontier_task_uses_sol_model(tmp_path):
 def test_threshold_env_is_respected(tmp_path):
     out = gate.run(stdin("go delusional: x"), env(tmp_path, DELUSIONAL_THRESHOLD="0.3"), "claude",
                    jev=jev_returning(0.35, 0.1), rewrite=no_call)
-    assert "already delusional enough" in out
+    assert "already ambitious enough" in out
 
 
 def test_jev_error_fails_open(tmp_path):
