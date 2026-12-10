@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "python3 \"/ABSOLUTE/PATH/TO/delusional-gate/scripts/delusional_gate.py\" --host codex",
-            "timeout": 60
+            "timeout": 90
           }
         ]
       }
