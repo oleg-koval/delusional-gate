@@ -2,7 +2,7 @@
 
 1. Branch from `main`.
 2. Make one change per PR, under about 200 changed lines.
-3. Run `bash tests/check.sh` and `python3 -m unittest discover -s tests`.
+3. Run `bash tests/check.sh` and `python3 -m pytest -q tests`.
 4. Open a PR. The description opens with a plain "TL;DR (for humans)".
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`,

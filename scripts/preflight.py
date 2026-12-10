@@ -22,11 +22,12 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 CREDENTIAL = {
-    "skill": "example-skill",
-    "label": "Example API key",
-    "env": "EXAMPLE_API_KEY",
-    "file": ".config/example-skill/key",  # relative to HOME
-    "get_url": "https://example.com/settings/keys",
+    "skill": "delusional-gate",
+    "label": "TypeSafe Jev API key",
+    "env": "TYPESAFE_API_KEY",
+    "file": ".config/typesafe/key",  # relative to HOME; must match read_key() in delusional_gate.py (which also reads the jev keystore)
+    "get_url": "https://console.typesafe.ai/settings/keys",
+    "note": "Without it the 'go delusional' hook stays off; /delusional still works.",
 }
 MAX_REMINDERS = 3
 
@@ -39,13 +40,27 @@ def credential_path(cred: Mapping[str, str], env: Mapping[str, str]) -> Path:
     return home_of(env) / cred["file"]
 
 
+def jev_keystore_has_key(cred: Mapping[str, str], env: Mapping[str, str]) -> bool:
+    """True when the jev CLI keystore ($XDG_CONFIG_HOME/jev/credentials) holds the key."""
+    base = Path(env.get("XDG_CONFIG_HOME") or home_of(env) / ".config")
+    try:
+        for line in (base / "jev/credentials").read_text().splitlines():
+            if line.startswith(cred["env"] + "="):
+                return bool(line.split("=", 1)[1].strip())
+    except OSError:
+        pass
+    return False
+
+
 def is_present(cred: Mapping[str, str], env: Mapping[str, str]) -> bool:
     if env.get(cred["env"], "").strip():
         return True
     try:
-        return bool(credential_path(cred, env).read_text().strip())
+        if credential_path(cred, env).read_text().strip():
+            return True
     except OSError:
-        return False
+        pass
+    return jev_keystore_has_key(cred, env)
 
 
 def reminder_file(cred: Mapping[str, str], env: Mapping[str, str]) -> Path:
@@ -71,9 +86,11 @@ def record_reminder(cred: Mapping[str, str], env: Mapping[str, str]) -> None:
 
 def notice_text(cred: Mapping[str, str], script: Path) -> str:
     return (
-        f"{cred['skill']} needs this credential: {cred['label']}. Get one at {cred['get_url']}, then run this "
-        f"in your own terminal (the key is typed on a hidden line and saved with mode 600):\n"
-        f'  python3 "{script}" --setup'
+        f"{cred['skill']} needs this credential: {cred['label']}. {cred.get('note', '')} Get one at "
+        f"{cred['get_url']}, then run this in your own terminal (the key is typed on a hidden line "
+        f"and saved with mode 600):\n"
+        f'  python3 "{script}" --setup\n'
+        f"or set {cred['env']}, or run `jev setup-key` if you use the jev CLI."
     )
 
 

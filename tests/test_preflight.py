@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "skills" / "example-skill" / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import preflight  # noqa: E402
 
@@ -33,7 +33,7 @@ class PreflightTest(unittest.TestCase):
         self.assertIn("Never ask them to paste", payload["hookSpecificOutput"]["additionalContext"])
 
     def test_hook_is_silent_when_env_key_present(self):
-        self.env["EXAMPLE_API_KEY"] = "abc"
+        self.env["TYPESAFE_API_KEY"] = "abc"
         self.assertEqual(self.run_main([]), 0)
         self.assertEqual(self.out, [])
 
@@ -43,6 +43,17 @@ class PreflightTest(unittest.TestCase):
         path.write_text("abc\n")
         self.assertEqual(self.run_main([]), 0)
         self.assertEqual(self.out, [])
+
+    def test_hook_is_silent_when_jev_keystore_present(self):
+        path = Path(self.home) / ".config/jev/credentials"
+        path.parent.mkdir(parents=True)
+        path.write_text("TYPESAFE_API_KEY=abc\n")
+        self.assertEqual(self.run_main([]), 0)
+        self.assertEqual(self.out, [])
+
+    def test_notice_mentions_jev_setup_key(self):
+        self.run_main(["--check"])
+        self.assertIn("jev setup-key", self.out[-1])
 
     def test_hook_stops_after_max_reminders(self):
         for _ in range(preflight.MAX_REMINDERS + 2):
@@ -57,7 +68,7 @@ class PreflightTest(unittest.TestCase):
     def test_check_exit_codes(self):
         self.assertEqual(self.run_main(["--check"]), 1)
         self.assertIn("--setup", self.out[-1])
-        self.env["EXAMPLE_API_KEY"] = "abc"
+        self.env["TYPESAFE_API_KEY"] = "abc"
         self.assertEqual(self.run_main(["--check"]), 0)
 
     def test_setup_saves_key_with_mode_600_and_never_prints_it(self):

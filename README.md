@@ -1,67 +1,114 @@
-# skill-starter
+# delusional-gate
 
-A template for a repo that ships one agent skill, installable in Claude Code and Codex, with an
-optional first-run credential prompt.
+Say "go delusional" in a prompt and the task is rewritten into a far more ambitious version
+before the agent starts: the end goal instead of the next step, a number that sounds wrong,
+"every" instead of "some", and a definition of done. Works in Claude Code and Codex CLI.
 
-## Use it
+Prompts without the trigger phrase are never scored, rewritten or sent anywhere. The rewrite is
+always shown to you (`systemMessage`), never applied silently.
 
-```sh
-gh repo create my-skill --template oleg-koval/skill-starter --public --clone
-cd my-skill
+Inspired by Ruben Hassid's "Delusional prompts" newsletter.
+
+## How it works
+
+1. The `UserPromptSubmit` hook runs `scripts/delusional_gate.py`. Without "go delusional" it exits
+   at once with no output and no network call. It also skips empty prompts and prompts that start with "/".
+2. With the trigger, it sends a **masked** copy of the task to TypeSafe Jev (URLs, emails, shop
+   domains, paths, ticket ids, client names from `DELUSIONAL_CLIENT_DIR` and words from
+   `DELUSIONAL_MASK_WORDS` replaced, cut to 500 characters). Jev returns two scores:
+   `ambition_gate` and `needs_frontier`.
+3. If `ambition_gate` >= `DELUSIONAL_THRESHOLD`, the agent is told the prompt is already delusional enough.
+4. Otherwise the raw task is rewritten by the host's own model:
+   - Claude Code: `claude -p` with Sonnet, or Opus (`SOL_MODEL`) when `needs_frontier` >= 0.5. The
+     child runs without your user settings, hooks, MCP servers or CLAUDE.md. Managed org plugin
+     hooks still run, and the rewrite prompt tells the model to ignore them.
+   - Codex: a read-only, ephemeral `codex exec` run with low or high reasoning effort.
+5. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
+   through untouched. Every decision is appended to `~/.local/state/delusional-gate/events.jsonl`.
+6. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
+
+On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
+
+## Install
+
+**Claude Code plugin** (skill and hooks, active in every project):
+
+```
+/plugin marketplace add oleg-koval/delusional-gate
+/plugin install delusional-gate@delusional-gate
 ```
 
-Then:
-
-1. Rename `skills/example-skill/` and the `name:` in its `SKILL.md` (they must match).
-2. Fill in `description`: what it does, then when to use it.
-3. Update `.claude-plugin/plugin.json` and `marketplace.json` (name, author).
-4. Fill `LICENSE` (`<YEAR>`, `<YOUR NAME>`) and `.github/CODEOWNERS`.
-5. Run the checks (below).
-
-## What is in it
-
-| Path | Purpose |
-| --- | --- |
-| `skills/example-skill/SKILL.md` | The skill: frontmatter, steps, rules |
-| `skills/example-skill/scripts/preflight.py` | First-run credential check and setup |
-| `hooks/hooks.json` | Claude Code `SessionStart` hook that runs the preflight |
-| `.claude-plugin/` | Plugin and marketplace manifests |
-| `tests/check.sh`, `tests/test_preflight.py` | Structure checks and unit tests |
-| `.github/workflows/validate.yml` | CI: runs both |
-
-## Install a skill made from this
+**Skill only** (no hook; use `/delusional` or `$delusional`):
 
 ```sh
-# skill files only (Claude Code and Codex); no hook, so Step 0 of the skill does the check
-npx --yes skills add <owner>/<repo> -a claude-code -a codex -y
-
-# Claude Code plugin (skill and SessionStart hook)
-/plugin marketplace add <owner>/<repo>
-/plugin install example-skill@skill-starter
+npx skills add oleg-koval/delusional-gate
 ```
 
-## First-run credentials
+**Codex hook:**
 
-If the skill needs a key, the preflight handles it:
+1. Hooks are on by default (`[features] hooks = true`; `codex_hooks` is the deprecated alias).
+   Only add `[features]` and `hooks = true` to `~/.codex/config.toml` if you turned them off.
+2. Clone this repo, copy `examples/codex-hooks.json` to `.codex/hooks.json` in your project and
+   replace `/ABSOLUTE/PATH/TO/delusional-gate` with the clone path.
+3. Trust the project, then run `/hooks` once in Codex and trust the `UserPromptSubmit` hook. New or
+   changed hooks are skipped until trusted.
 
-- The `SessionStart` hook prints one notice, at most 3 times, until a key exists.
-- Skill Step 0 runs `preflight.py --check`; on a missing key it tells the user to run
-  `preflight.py --setup` in their own terminal.
-- `--setup` reads the key on a hidden line and saves it with mode 600. The key is never printed,
-  logged or passed as an argument, and is never pasted into the chat.
-- Set `SKILL_PREFLIGHT=0` to silence the hook.
+## First run: the Jev key
 
-Edit the `CREDENTIAL` block at the top of `preflight.py` (name, env var, file, URL). A skill with
-no credentials deletes Step 0, `scripts/preflight.py`, its test and `hooks/hooks.json`.
+The hook needs a TypeSafe Jev key to score a prompt. The skill does not.
 
-## Checks
+If no key is found, the `SessionStart` hook prints a notice (at most 3 times). Get a key at
+https://console.typesafe.ai/settings/keys, then either:
+
+- run `python3 <plugin>/scripts/preflight.py --setup` in your own terminal (hidden prompt, saved
+  with mode 600), or
+- set `TYPESAFE_API_KEY`, or run `jev setup-key` if you use the jev CLI.
+
+The key is read from, in order: `TYPESAFE_API_KEY`, `~/.config/typesafe/key`, then
+`$XDG_CONFIG_HOME/jev/credentials` (default `~/.config/jev/credentials`, a line
+`TYPESAFE_API_KEY=<value>`). It is never typed into the chat. `SKILL_PREFLIGHT=0` silences the notice.
+
+## Environment
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `TYPESAFE_API_KEY` | falls back to the key files above | Jev key. Missing key means the hook does nothing. |
+| `DELUSIONAL_THRESHOLD` | `0.6` | `ambition_gate` at or above this passes through untouched. |
+| `SOL_MODEL` | `opus` | Claude model for hard tasks (`needs_frontier` >= 0.5). Easy tasks use `sonnet`. |
+| `DELUSIONAL_CLIENT_DIR` | unset | Optional. A directory whose subfolder names (and each name's prefix before the first `-`) are masked to `<client>` before the Jev call. |
+| `DELUSIONAL_MASK_WORDS` | unset | Optional. Comma-separated words masked to `<client>` before the Jev call. |
+| `DELUSIONAL_TRIGGER` | `go delusional` | Phrase that turns the hook on (case-insensitive). |
+| `CODEX_FRONTIER_MODEL`, `CODEX_LIGHT_MODEL` | Codex default | Optional `-m` for the Codex rewrite. |
+| `DELUSIONAL_LOG` | `~/.local/state/delusional-gate/events.jsonl` | Decision log. |
+| `SKILL_PREFLIGHT` | unset | Set to `0` to silence the missing-key notice. |
+
+Example masking setup:
+
+```sh
+export DELUSIONAL_MASK_WORDS=acme,globex
+export DELUSIONAL_CLIENT_DIR=$HOME/projects
+```
+
+## Tuning the threshold
+
+```sh
+python3 scripts/score_fixtures.py             # live Jev scores for tests/fixtures.json, no rewrites
+DELUSIONAL_THRESHOLD=0.5 python3 scripts/score_fixtures.py
+jq -r 'select(.ambition) | [.event, .ambition] | @tsv' ~/.local/state/delusional-gate/events.jsonl
+```
+
+Pick a value between the highest weak score and the lowest delusional score. Re-check it against
+the log once you have real triggers, not only the fixtures.
+
+## Tests
 
 ```sh
 bash tests/check.sh
-python3 -m unittest discover -s tests
+python3 -m pytest -q tests      # or: uvx pytest -q tests
 ```
 
-## Other starters
+Jev and the rewrite subprocess are mocked; no network, no model calls.
 
-The full list is in [oleg-koval/starters](https://github.com/oleg-koval/starters). Keep this repo
-generic: a real skill lives in its own repo created from this template.
+## License
+
+MIT

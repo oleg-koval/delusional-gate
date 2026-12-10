@@ -1,13 +1,13 @@
 {
-  "name": "skill-starter",
+  "name": "delusional-gate",
   "owner": {
-    "name": "<YOUR NAME>"
+    "name": "Oleg Koval"
   },
   "plugins": [
     {
-      "name": "example-skill",
+      "name": "delusional-gate",
       "source": "./",
-      "description": "One sentence on what this plugin does."
+      "description": "Say 'go delusional' and your prompt is rewritten into a far more ambitious task."
     }
   ]
 }

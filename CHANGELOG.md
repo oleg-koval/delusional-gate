@@ -1,5 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-- Initial template: one example skill, a first-run credential preflight, plugin manifests, checks and CI.
+- Initial release: the `delusional` skill, a `UserPromptSubmit` gate for Claude Code and Codex
+  that rewrites a "go delusional" prompt (masked score from Jev, rewrite by the host model),
+  a first-run key preflight, plugin manifests, checks and CI.

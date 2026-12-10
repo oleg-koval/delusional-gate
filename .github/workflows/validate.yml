@@ -19,4 +19,4 @@ jobs:
       - name: Structure checks
         run: bash tests/check.sh
       - name: Unit tests
-        run: python3 -m unittest discover -s tests -v
+        run: python3 -m pip install --quiet pytest && python3 -m pytest -q tests

@@ -1,9 +1,9 @@
 {
-  "name": "example-skill",
-  "description": "One sentence on what this plugin does.",
+  "name": "delusional-gate",
+  "description": "Say 'go delusional' and your prompt is rewritten into a far more ambitious task: goal not step, a number that sounds wrong, every not some, a definition of done.",
   "version": "0.1.0",
   "author": {
-    "name": "<YOUR NAME>"
+    "name": "Oleg Koval"
   },
   "license": "MIT"
 }

@@ -19,7 +19,7 @@
 ## Checklist
 
 - [ ] `bash tests/check.sh` passes
-- [ ] `python3 -m unittest discover -s tests` passes
+- [ ] `python3 -m pytest -q tests` passes
 - [ ] Skill `description` still says what it does and when to use it
 - [ ] No secrets, client names or personal paths added
 - [ ] Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)

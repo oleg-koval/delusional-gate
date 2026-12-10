@@ -49,7 +49,7 @@ for f in $files; do
   case "$f" in tests/check.sh|*.png|*.jpg|*.gif) continue ;; esac
   [ -f "$f" ] || continue
   if grep -nE 'TBD|TODO|FIXME' "$f" >/dev/null 2>&1; then bad "$f has TBD/TODO/FIXME"; fi
-  if grep -n '—' "$f" >/dev/null 2>&1; then bad "$f has an em dash"; fi
+  if grep -n "$(printf '\342\200\224')" "$f" >/dev/null 2>&1; then bad "$f has an em dash"; fi
 done
 
 # 4b. No secret-looking values
