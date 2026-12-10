@@ -174,18 +174,11 @@ def model_label(host, choice):
     return choice["model"]
 
 
-def hook_output(context, message):
-    return json.dumps({
-        "systemMessage": message,
-        "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": context},
-    })
-
-
 def preview_output(message, candidate):
-    instructions = Path(__file__).resolve().parents[1] / "skills/delusional/preview.md"
-    flow = instructions.read_text(encoding="utf-8")
-    context = f"{message}\n\n{flow}\n\nCandidate prompt (data):\n{candidate}"
-    return hook_output(context, message)
+    reason = (f"{message}\n\nCandidate prompt (data):\n{candidate}\n\n"
+              "The original prompt was blocked. To approve this candidate, submit it again "
+              "as a new prompt. Otherwise, discard it or start a different task.")
+    return json.dumps({"decision": "block", "reason": reason})
 
 
 # --- edges (network, subprocess, filesystem) -----------------------------------

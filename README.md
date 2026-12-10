@@ -4,7 +4,7 @@ Say "go delusional" in a prompt and the task is rewritten into a far more ambiti
 before the agent starts: the end goal instead of the next step, a number that sounds wrong,
 "every" instead of "some", and a definition of done. Works in Claude Code and Codex CLI.
 
-Prompts without the trigger phrase are never scored, rewritten or sent anywhere. The agent previews the candidate and waits for your approval before running it.
+Prompts without the trigger phrase are never scored, rewritten or sent anywhere. For triggered prompts, the hook blocks the original task and shows the candidate; submit the candidate again as a new prompt to approve it.
 
 Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 
@@ -29,11 +29,12 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
 For other agents, load the skill and use its plain-text replies in the same conversation.
 
-The preview includes a readiness score out of 100, based on the candidate and the
-current session. Reply `Run` to execute the displayed prompt without copying it,
-`Regenerate` to get a new preview, or `Cancel` to discard it. Below 80/100 the agent
-recommends regeneration. This score is a rubric judgment. Jev's separate ambition
-score controls whether the hook generates a rewrite.
+When using the skill directly, the preview includes a readiness score out of 100,
+based on the candidate and current session. In the automatic hook flow, the host
+blocks the original task and displays the candidate; to approve, submit the
+candidate again as a new prompt. This avoids treating the blocked candidate as
+pending session state. Jev's separate ambition score controls whether the hook
+generates a rewrite.
 
 ## Install
 

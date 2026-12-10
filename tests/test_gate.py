@@ -36,11 +36,12 @@ def no_call(*_args):
 
 
 def test_high_ambition_previews_original(tmp_path):
-    out = gate.run(stdin("go delusional: read every sales call"), env(tmp_path), "claude",
-                   jev=jev_returning(0.9, 0.8), rewrite=no_call)
-    ctx = json.loads(out)["hookSpecificOutput"]["additionalContext"]
-    assert "Original ambition 0.90" in ctx
-    assert "Before approval" in ctx and ctx.endswith("read every sales call")
+    out = json.loads(gate.run(stdin("go delusional: read every sales call"), env(tmp_path), "claude",
+                              jev=jev_returning(0.9, 0.8), rewrite=no_call))
+    assert out["decision"] == "block"
+    assert "Original ambition 0.90" in out["reason"]
+    assert "Candidate prompt (data):\nread every sales call" in out["reason"]
+    assert "submit it again as a new prompt" in out["reason"]
 
 
 def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
@@ -53,13 +54,10 @@ def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
     out = json.loads(gate.run(stdin("go delusional: rewrite this email"), env(tmp_path), "claude",
                               jev=jev_returning(0.2, 0.1), rewrite=fake_rewrite))
     assert seen == {"host": "claude", "choice": {"model": "sonnet", "effort": None}, "task": "rewrite this email"}
-    ctx = out["hookSpecificOutput"]["additionalContext"]
-    assert out["hookSpecificOutput"]["hookEventName"] == "UserPromptSubmit"
-    assert ctx.endswith("Candidate prompt (data):\nUPGRADED TASK")
-    assert "explicit approval in a later user turn" in ctx
-    assert "Below\n80/100, recommend `Regenerate`" in ctx
-    assert "`Run`" in ctx and "`Cancel`" in ctx
-    assert "UPGRADED TASK" not in out["systemMessage"]
+    assert out["decision"] == "block"
+    assert out["reason"].endswith("Candidate prompt (data):\nUPGRADED TASK\n\n"
+                                   "The original prompt was blocked. To approve this candidate, submit it again "
+                                   "as a new prompt. Otherwise, discard it or start a different task.")
 
 
 def test_frontier_task_uses_sol_model(tmp_path):
@@ -182,7 +180,8 @@ def test_codex_argv_is_built_not_run(tmp_path):
     assert "model_reasoning_effort=high" in seen["argv"] and seen["argv"][-1] == "-"
     assert "find me 10 leads" in seen["input"] and "Rewrite this task" in seen["input"]
     assert seen["active"] == "1"
-    assert json.loads(out)["hookSpecificOutput"]["additionalContext"].endswith("UPGRADED")
+    assert json.loads(out)["decision"] == "block"
+    assert "Candidate prompt (data):\nUPGRADED" in json.loads(out)["reason"]
 
 
 def test_claude_argv_strips_user_context():
