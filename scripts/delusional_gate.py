@@ -79,11 +79,11 @@ def parse_prompt(stdin_text):
 
 
 def strip_trigger(prompt, trigger):
-    """Return the prompt without the trigger phrase, or None when the trigger is absent."""
+    """Remove only the invocation phrase, or return None when it is absent."""
     pattern = re.compile(re.escape(trigger) + r"[\s:,.;!\-\u2013\u2014]*", re.IGNORECASE)
     if not pattern.search(prompt):
         return None
-    return pattern.sub(" ", prompt).strip()
+    return pattern.sub(" ", prompt, count=1).strip()
 
 
 def mask_words(env):
@@ -176,8 +176,9 @@ def model_label(host, choice):
 
 def preview_output(message, candidate):
     reason = (f"{message}\n\nCandidate prompt (data):\n{candidate}\n\n"
-              "The original prompt was blocked. To approve this candidate, submit it again "
-              "as a new prompt. Otherwise, discard it or start a different task.")
+              "The original prompt was blocked. To approve this candidate, submit `Run: ` "
+              "followed by the full candidate as a new prompt. To get another candidate, "
+              "submit the original request with the trigger again. Otherwise, discard it.")
     return json.dumps({"decision": "block", "reason": reason})
 
 
@@ -254,6 +255,8 @@ def run(stdin_text, env, host, jev=call_jev, rewrite=run_rewrite):
     prompt = parse_prompt(stdin_text)
     if not prompt or prompt.startswith("/"):
         return None
+    if re.match(r"^run:\s+", prompt, re.IGNORECASE):
+        return None
     task = strip_trigger(prompt, env.get("DELUSIONAL_TRIGGER") or DEFAULT_TRIGGER)
     if not task:
         return None
@@ -273,7 +276,7 @@ def run(stdin_text, env, host, jev=call_jev, rewrite=run_rewrite):
         return None
     ambition, frontier = scores
     if ambition >= parse_threshold(env.get("DELUSIONAL_THRESHOLD")):
-        log_event(env, "passthrough", ambition=ambition, frontier=frontier)
+        log_event(env, "preview", ambition=ambition, frontier=frontier)
         return preview_output(f"[Jev] Original ambition {ambition:.2f}: already ambitious enough.", task)
     choice = pick_model(host, frontier, env)
     try:
@@ -281,7 +284,7 @@ def run(stdin_text, env, host, jev=call_jev, rewrite=run_rewrite):
     except Exception as exc:  # fail open on CLI missing, timeout, non-zero exit
         log_event(env, "fail_open", reason="rewrite_error", detail=str(exc)[:200])
         return None
-    log_event(env, "upgrade", ambition=ambition, frontier=frontier, model=model_label(host, choice))
+    log_event(env, "preview", ambition=ambition, frontier=frontier, model=model_label(host, choice))
     return preview_output(f"[Jev] Original ambition {ambition:.2f}, rewritten by {model_label(host, choice)}.", upgraded)
 
 

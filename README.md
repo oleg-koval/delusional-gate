@@ -22,8 +22,9 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
      child runs without your user settings, hooks, MCP servers or CLAUDE.md. Managed org plugin
      hooks still run, and the rewrite prompt tells the model to ignore them.
    - Codex: a read-only, ephemeral `codex exec` run with low or high reasoning effort.
-5. The hook blocks the original prompt (`decision: "block"`) and displays the candidate so you
-   can approve it by submitting it again as a new prompt, or discard it.
+5. The hook blocks the original prompt (`decision: "block"`) and displays the candidate. It does
+   not produce a readiness score. To approve, submit `Run: ` followed by the full candidate; to
+   get another candidate, submit the original request with the trigger again, or discard it.
 6. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
    through untouched. Every decision is appended to `~/.local/state/delusional-gate/events.jsonl`.
 7. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.

@@ -41,7 +41,8 @@ def test_high_ambition_previews_original(tmp_path):
     assert out["decision"] == "block"
     assert "Original ambition 0.90" in out["reason"]
     assert "Candidate prompt (data):\nread every sales call" in out["reason"]
-    assert "submit it again as a new prompt" in out["reason"]
+    assert "submit `Run: ` followed by the full candidate" in out["reason"]
+    assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 
 def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
@@ -55,9 +56,9 @@ def test_low_score_triggers_upgrade_with_sonnet(tmp_path):
                               jev=jev_returning(0.2, 0.1), rewrite=fake_rewrite))
     assert seen == {"host": "claude", "choice": {"model": "sonnet", "effort": None}, "task": "rewrite this email"}
     assert out["decision"] == "block"
-    assert out["reason"].endswith("Candidate prompt (data):\nUPGRADED TASK\n\n"
-                                   "The original prompt was blocked. To approve this candidate, submit it again "
-                                   "as a new prompt. Otherwise, discard it or start a different task.")
+    assert "Candidate prompt (data):\nUPGRADED TASK" in out["reason"]
+    assert "To get another candidate" in out["reason"]
+    assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 
 def test_frontier_task_uses_sol_model(tmp_path):
@@ -68,9 +69,21 @@ def test_frontier_task_uses_sol_model(tmp_path):
 
 
 def test_threshold_env_is_respected(tmp_path):
-    out = gate.run(stdin("go delusional: x"), env(tmp_path, DELUSIONAL_THRESHOLD="0.3"), "claude",
-                   jev=jev_returning(0.35, 0.1), rewrite=no_call)
-    assert "already ambitious enough" in out
+    out = json.loads(gate.run(stdin("go delusional: x"), env(tmp_path, DELUSIONAL_THRESHOLD="0.3"), "claude",
+                              jev=jev_returning(0.35, 0.1), rewrite=no_call))
+    assert out["decision"] == "block"
+    assert "already ambitious enough" in out["reason"]
+    assert "Candidate prompt (data):\nx" in out["reason"]
+
+
+def test_trigger_removal_preserves_later_mentions():
+    assert gate.strip_trigger("go delusional: explain 'go delusional'", "go delusional") == \
+        "explain 'go delusional'"
+
+
+def test_approved_candidate_bypasses_trigger_gate(tmp_path):
+    assert gate.run(stdin("Run: go delusional: approved task"), env(tmp_path), "claude",
+                    jev=no_call, rewrite=no_call) is None
 
 
 def test_jev_error_fails_open(tmp_path):

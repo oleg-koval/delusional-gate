@@ -1,6 +1,6 @@
 ---
 name: delusional
-description: Rewrite the user's task into a far more ambitious ("delusional") version - end goal instead of next step, a number that sounds wrong, every instead of some, a definition of done. Use when the user says "go delusional", "make this delusional", or asks to upgrade a prompt's ambition. Previews the rewrite, scores its readiness, and offers to run it in the current session.
+description: Rewrite the user's task into a far more ambitious ("delusional") version - end goal instead of next step, a number that sounds wrong, every instead of some, a definition of done. Use for explicit `/delusional` or `$delusional` invocations, or when the user asks to upgrade a prompt's ambition without saying "go delusional". Previews the rewrite, scores its readiness, and waits for candidate resubmission.
 ---
 
 # Delusional rewrite
