@@ -4,7 +4,7 @@ Say "go delusional" in a prompt and the task is rewritten into a far more ambiti
 before the agent starts: the end goal instead of the next step, a number that sounds wrong,
 "every" instead of "some", and a definition of done. Works in Claude Code and Codex CLI.
 
-Prompts without the trigger phrase are never scored, rewritten or sent anywhere. For triggered prompts, the hook blocks the original task and shows the candidate; submit the candidate again as a new prompt to approve it.
+Prompts without the trigger phrase are never scored, rewritten or sent anywhere. For triggered prompts, the hook supplies the candidate and preview instructions to the session agent.
 
 Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 
@@ -22,23 +22,22 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
      child runs without your user settings, hooks, MCP servers or CLAUDE.md. Managed org plugin
      hooks still run, and the rewrite prompt tells the model to ignore them.
    - Codex: a read-only, ephemeral `codex exec` run with low or high reasoning effort.
-5. The hook blocks the original prompt (`decision: "block"`) and displays the candidate. It does
-   not produce a readiness score. To approve, submit `Run: ` followed by the full candidate; to
-   get another candidate, submit the original request with the trigger again, or discard it.
+5. The session agent displays and scores the candidate and opens the native choice dialog.
 6. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
    through untouched. Every decision is appended to `~/.local/state/delusional-gate/events.jsonl`.
 7. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
 
 On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
-For other agents, load the skill and use `Run: <candidate text>`, `Regenerate`, and
-`Cancel` replies. A bare `Run` does not approve a previous candidate.
+The menu shows **Run · readiness/100**, **Regenerate**, and **Cancel**. Use
+the host's selection controls. Run uses the candidate already displayed, while
+Regenerate shows a fresh preview and recommends retrying when the score is below
+80/100. The readiness score is separate from Jev's input ambition score.
 
-When using the skill directly, the preview includes a readiness score out of 100,
-based on the candidate and current session. In the automatic hook flow, the host
-blocks the original task and displays the candidate; to approve, submit the
-candidate again as a new prompt. This avoids treating the blocked candidate as
-pending session state. Jev's separate ambition score controls whether the hook
-generates a rewrite.
+Claude Code uses `AskUserQuestion`. Codex needs a mode that exposes
+`request_user_input`. Other hosts need their own model-callable choice tool.
+When a picker is unavailable, the skill asks the agent to stop. The hook passes
+instructions into the active turn, so the agent and the host's approval controls
+enforce the flow.
 
 ## Install
 

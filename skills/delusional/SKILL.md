@@ -1,9 +1,12 @@
 ---
 name: delusional
-description: Rewrite the user's task into a far more ambitious ("delusional") version - end goal instead of next step, a number that sounds wrong, every instead of some, a definition of done. Use for explicit `/delusional` or `$delusional` invocations, or when the user asks to upgrade a prompt's ambition without saying "go delusional". Previews the rewrite, scores its readiness, and waits for candidate resubmission.
+description: Rewrite the user's task into a far more ambitious ("delusional") version - end goal instead of next step, a number that sounds wrong, every instead of some, a definition of done. Use for explicit `/delusional` or `$delusional` invocations, or when the user asks to upgrade a prompt's ambition without saying "go delusional". Previews the rewrite, scores its readiness, and offers a native choice to run, regenerate, or cancel.
 ---
 
 # Delusional rewrite
+
+If current-turn hook context already supplies a candidate and the preview flow,
+use those instructions and skip the initial rewrite.
 
 ## Step 0: key check (optional)
 
