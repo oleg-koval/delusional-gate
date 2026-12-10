@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Add approval-first previews with explicit candidate resubmission.
+
 ## 0.1.0
 
 - Initial release: the `delusional` skill, a `UserPromptSubmit` gate for Claude Code and Codex
