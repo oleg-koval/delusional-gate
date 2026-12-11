@@ -2,13 +2,33 @@
 
 <img src="./assets/logo.png" width="96" height="96" alt="Pink elephant with a daisy and raised trunk">
 
-Say "go delusional" in a prompt and the task is rewritten into a far more ambitious version
-before the agent starts: the end goal instead of the next step, a number that sounds wrong,
-"every" instead of "some", and a definition of done. Works in Claude Code and Codex CLI.
+Say "go delusional" to turn a task into a brief with a bigger goal and a clear
+definition of done. The rewrite can propose a stretch target and keeps your
+approved scope. Works in Claude Code and Codex CLI.
 
 Prompts without the trigger phrase are never scored, rewritten or sent anywhere. For triggered prompts, the hook supplies the candidate and preview instructions to the session agent.
 
 Inspired by Ruben Hassid's "Delusional prompts" newsletter.
+
+## Before and after
+
+**Original prompt**
+
+> Fix this intermittent parser test. Change only the parser test or its fixture.
+> A log shows it fails when timezone differs. Do not commit.
+
+**Delusional rewrite (excerpt)**
+
+> Change only the parser test or its fixture, and do not commit. Capture the
+> pre-fix failure under the timezone conditions shown in the log if reproducible.
+> Make the test deterministic across timezones while preserving the behavior it
+> asserts, then rerun it in the failing timezone and a contrasting timezone.
+
+The rewrite keeps the fix scoped and tells the agent what proof to bring back.
+In a synthetic replay, the original prompt led to a check that accepted a
+timezone-aware value where the parser contract required a naive datetime. The
+rewrite led to a check that caught the regression in both UTC and
+America/Los_Angeles. [Evaluation results](https://github.com/oleg-koval/delusional-gate/pull/8)
 
 ## How it works
 
