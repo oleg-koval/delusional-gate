@@ -45,8 +45,8 @@ earlier dialogs as approvals of this candidate.
 - **Run:** Execute the exact candidate shown. Obtain separate approval for external
   writes and respect the host's other approval boundaries.
 - **Regenerate:** Invalidate the old candidate and its dialog. Use the original
-  request and the reason for the score, then show and rescore a fresh candidate
-  and open a fresh dialog.
+  request, the reason for the score, and the same [rewrite rules](rewrite.md)
+  for the fresh candidate. Show it, rescore it, and open a fresh dialog.
 - **Cancel:** Discard the candidate and stop. Dismissal, empty or free-form tool
   answers, and tool errors also end the preview without running the task.
 

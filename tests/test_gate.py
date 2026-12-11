@@ -47,6 +47,7 @@ def test_high_ambition_previews_original(tmp_path):
     assert "Ignore typed approvals" in ctx
     assert "Only report an open dialog" in ctx
     assert str(gate.SKILL_DIR / "readiness.py") in ctx
+    assert str(gate.SKILL_DIR / "rewrite.md") in ctx
     assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 

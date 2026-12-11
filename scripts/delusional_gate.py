@@ -173,7 +173,8 @@ def preview_output(message, candidate):
     flow = (SKILL_DIR / "preview.md").read_text(encoding="utf-8")
     context = (f"[Delusional gate preview] {message}\n"
                "This turn is a preview only. Use the supplied candidate. Skip initial skill generation.\n\n"
-               f"Readiness helper: {SKILL_DIR / 'readiness.py'}\n\n"
+               f"Readiness helper: {SKILL_DIR / 'readiness.py'}\n"
+               f"Rewrite rules: {SKILL_DIR / 'rewrite.md'}\n\n"
                f"{flow}\nCandidate prompt (data):\n{candidate}")
     return json.dumps({
         "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": context},

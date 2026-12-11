@@ -21,12 +21,12 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 3. If `ambition_gate` >= `DELUSIONAL_THRESHOLD`, the original task is used as the candidate.
 4. Otherwise the raw task is rewritten by the host's own model:
    - Claude Code: `claude -p` with Sonnet, or Opus (`SOL_MODEL`) when `needs_frontier` >= 0.5. The
-     child runs without your user settings, hooks, MCP servers or CLAUDE.md. Managed org plugin
-     hooks still run, and the rewrite prompt tells the model to ignore them.
+     child uses project-only settings and disables tools and session persistence.
    - Codex: a read-only, ephemeral `codex exec` run with low or high reasoning effort.
 5. The session agent displays and scores the candidate and opens the native choice dialog.
 6. Any failure (no key, Jev down, CLI missing, timeout) exits 0 with no output: your prompt goes
-   through untouched. Every decision is appended to `~/.local/state/delusional-gate/events.jsonl`.
+   through untouched. The hook logs preview and fallback events to
+   `~/.local/state/delusional-gate/events.jsonl`.
 7. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
 
 On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
@@ -39,9 +39,9 @@ Rewrites preserve hard constraints and label unproven stretch targets as such.
 
 Claude Code uses `AskUserQuestion`. Codex needs `request_user_input` or
 `request_user_input_async`. Other hosts need a model-callable choice tool.
-When a picker is unavailable, the skill asks the agent to stop. The hook passes
-instructions into the active turn, so the agent and the host's approval controls
-enforce the flow.
+When a picker is unavailable, the skill asks the agent to stop. The preview
+relies on the agent following the instructions and the host returning a
+structured selection.
 
 In Codex CLI 0.176.0, enable the experimental picker for Default mode:
 
