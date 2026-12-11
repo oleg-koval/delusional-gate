@@ -2,13 +2,42 @@
 
 <img src="./assets/logo.png" width="96" height="96" alt="Pink elephant with a daisy and raised trunk">
 
-Say "go delusional" in a prompt and the task is rewritten into a far more ambitious version
-before the agent starts: the end goal instead of the next step, a number that sounds wrong,
-"every" instead of "some", and a definition of done. Works in Claude Code and Codex CLI.
+Say "go delusional" to turn a task into a brief with a bigger goal and a clear
+definition of done. The rewrite can propose a stretch target and keeps your
+approved scope. Works in Claude Code and Codex CLI.
 
 Prompts without the trigger phrase are never scored, rewritten or sent anywhere. For triggered prompts, the hook supplies the candidate and preview instructions to the session agent.
 
 Inspired by Ruben Hassid's "Delusional prompts" newsletter.
+
+## Before and after
+
+Same model, same synthetic incident data. Only the prompt changed.
+
+**Original prompt**
+
+> What should we do about these export failures?
+
+**Output (excerpts)**
+
+> Pause further rollout once approved. Peak PDF failures rose from 5% to 19% (50 to 190 per 1,000 attempts). Failure rates in the other three segments held steady.
+>
+> […]
+>
+> Resume rollout only after matched trials and a limited peak rollout show the failure rate is back near the prior 5% baseline.
+
+**Delusional Gate rewrite (excerpt)**
+
+> Explain which failed exports can be retried safely, where a retry could create duplicates or incomplete output, and how to check recovered exports for completeness.
+
+**Output with the rewrite (excerpt)**
+
+> 2. **Recover.** Obtain separate retry approval. Retry only after export history and storage confirm no committed artifact or delivery. Reconcile partial, published, or ambiguous outputs before retrying to avoid duplicates or incomplete delivery.
+> 3. **Fix and verify.** Have renderer owners run size-matched trials and validate a cache fix. Check recovered PDFs against expected records and pages, confirm one complete artifact per export, and require peak PDF failures at or below 5% over seven days.
+
+Both answers located the spike. The rewrite also led to rules for safe retries,
+a check that each export produced one complete file, and a seven-day recovery target.
+[Full prompts, outputs, and shared evidence](examples/export-incident.md)
 
 ## How it works
 
