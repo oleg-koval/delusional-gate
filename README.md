@@ -31,12 +31,14 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 
 On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
 The menu shows **Run · readiness/100**, **Regenerate**, and **Cancel**. Use
-the host's selection controls. Run uses the candidate already displayed, while
-Regenerate shows a fresh preview and recommends retrying when the score is below
-80/100. The readiness score is separate from Jev's input ambition score.
+the host's selection controls. The skill instructs the agent to execute only the
+displayed candidate after a native Run choice. Regenerate opens a fresh preview
+and is recommended below 80/100. This is an instruction-level safeguard.
+Readiness is the rubric total, separate from Jev's input ambition score.
+Rewrites preserve hard constraints and label unproven stretch targets as such.
 
-Claude Code uses `AskUserQuestion`. Codex needs a mode that exposes
-`request_user_input`. Other hosts need their own model-callable choice tool.
+Claude Code uses `AskUserQuestion`. Codex needs `request_user_input` or
+`request_user_input_async`. Other hosts need a model-callable choice tool.
 When a picker is unavailable, the skill asks the agent to stop. The hook passes
 instructions into the active turn, so the agent and the host's approval controls
 enforce the flow.

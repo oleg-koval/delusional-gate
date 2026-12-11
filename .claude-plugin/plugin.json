@@ -1,7 +1,7 @@
 {
   "name": "delusional-gate",
   "description": "Say 'go delusional' and your prompt is rewritten into a far more ambitious task: goal not step, a number that sounds wrong, every not some, a definition of done.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Oleg Koval"
   },

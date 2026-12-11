@@ -17,16 +17,7 @@ no key: on exit 1, show the one-line notice it prints and continue. The key only
 
 ## Rewrite
 
-Take the task the user gave (the text after "go delusional", or their last request if none
-follows) and rewrite it. Then read and follow [the preview and approval flow](preview.md).
-
-Rules:
-
-1. **Goal, not step.** Ask for the end result the step serves, and let the agent find the path.
-2. **A number that sounds wrong.** Divide any time or cost estimate by 30 (three months becomes
-   three days), multiply any count by 10, then ask what would have to be true to get there.
-3. **Every, not some.** All calls, all files, all customers, not a sample or "yesterday's".
-4. **Keep the intent.** Same domain, same real need. Do not invent facts, names or data the user
-   did not give. If the task writes to an external system, keep that write behind a review step.
-5. **Close.** End with a clear definition of done, then exactly:
-   "If you can't get there, show me how far you got and what stopped you."
+Use the task supplied with the invocation. If no task follows the trigger, use
+the last user request. Read [rewrite.md](rewrite.md) and apply it. Then follow
+[preview.md](preview.md). If this skill is mentioned as the subject of an
+evaluation or a maintenance task, handle that request directly.
