@@ -1,5 +1,7 @@
 # delusional-gate
 
+<img src="./assets/logo.png" width="96" height="96" alt="Pink elephant with a daisy and raised trunk">
+
 Say "go delusional" in a prompt and the task is rewritten into a far more ambitious version
 before the agent starts: the end goal instead of the next step, a number that sounds wrong,
 "every" instead of "some", and a definition of done. Works in Claude Code and Codex CLI.
