@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Preserve hard constraints in rewrites, calculate readiness from the rubric, and clarify the native Run instructions.
+
 ## 0.2.0
 
 - Add approval-first previews with explicit candidate resubmission.

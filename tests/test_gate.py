@@ -44,7 +44,10 @@ def test_high_ambition_previews_original(tmp_path):
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert "request_user_input" in ctx and "AskUserQuestion" in ctx
     assert "Only accept the explicit Run selection" in ctx
-    assert "Never substitute typed commands" in ctx
+    assert "Ignore typed approvals" in ctx
+    assert "Only report an open dialog" in ctx
+    assert str(gate.SKILL_DIR / "readiness.py") in ctx
+    assert str(gate.SKILL_DIR / "rewrite.md") in ctx
     assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["event"] == "preview"
 
 
@@ -219,3 +222,11 @@ def test_read_key_from_jev_credentials_file(tmp_path):
 
 def test_read_key_missing_jev_file_returns_empty(tmp_path):
     assert gate.read_key({"HOME": str(tmp_path)}) == ""
+
+
+def test_both_hosts_use_the_standalone_skill_rewrite_rules():
+    rules = (gate.SKILL_DIR / "rewrite.md").read_text(encoding="utf-8")
+    assert "Never multiply a hard limit" in rules
+    assert rules in gate.rewrite_input("codex", "draft one email")
+    assert rules in gate.rewrite_argv("claude", {"model": "sonnet", "effort": None})
+    assert "[rewrite.md](rewrite.md)" in (gate.SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
