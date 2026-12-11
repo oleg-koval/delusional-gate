@@ -1,0 +1,13 @@
+{
+  "before": "76939fbcc8908e19881393b6779e26f2af2de4a0",
+  "after": "644afb63ad19441d2e2f979253e678b93b3b103e",
+  "parts": [
+    {
+      "name": "README project icon",
+      "desktop_before": "desktop-before.png",
+      "desktop_after": "desktop-after.png",
+      "mobile_before": "mobile-before.png",
+      "mobile_after": "mobile-after.png"
+    }
+  ]
+}
