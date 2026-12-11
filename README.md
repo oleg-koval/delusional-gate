@@ -41,6 +41,16 @@ When a picker is unavailable, the skill asks the agent to stop. The hook passes
 instructions into the active turn, so the agent and the host's approval controls
 enforce the flow.
 
+In Codex CLI 0.176.0, enable the experimental picker for Default mode:
+
+```sh
+codex features enable default_mode_request_user_input
+```
+
+Restart Codex, invoke the skill, and wait for **1 question** in the footer.
+Press **Shift+Left** to focus the dialog, then choose **1**, **2**, or **3**
+(or use the arrow keys) and press **Enter**.
+
 ## Install
 
 **Claude Code plugin** (skill and hooks, active in every project):
