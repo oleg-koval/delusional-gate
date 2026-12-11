@@ -12,23 +12,32 @@ Inspired by Ruben Hassid's "Delusional prompts" newsletter.
 
 ## Before and after
 
+Same model, same synthetic incident data. Only the prompt changed.
+
 **Original prompt**
 
-> Fix this intermittent parser test. Change only the parser test or its fixture.
-> A log shows it fails when timezone differs. Do not commit.
+> What should we do about these export failures?
 
-**Delusional rewrite (excerpt)**
+**Output (excerpts)**
 
-> Change only the parser test or its fixture, and do not commit. Capture the
-> pre-fix failure under the timezone conditions shown in the log if reproducible.
-> Make the test deterministic across timezones while preserving the behavior it
-> asserts, then rerun it in the failing timezone and a contrasting timezone.
+> Pause further rollout once approved. Peak PDF failures rose from 5% to 19% (50 to 190 per 1,000 attempts). Failure rates in the other three segments held steady.
+>
+> […]
+>
+> Resume rollout only after matched trials and a limited peak rollout show the failure rate is back near the prior 5% baseline.
 
-The rewrite keeps the fix scoped and tells the agent what proof to bring back.
-In a synthetic replay, the original prompt led to a check that accepted a
-timezone-aware value where the parser contract required a naive datetime. The
-rewrite led to a check that caught the regression in both UTC and
-America/Los_Angeles. [Evaluation results](https://github.com/oleg-koval/delusional-gate/pull/8)
+**Delusional Gate rewrite (excerpt)**
+
+> Explain which failed exports can be retried safely, where a retry could create duplicates or incomplete output, and how to check recovered exports for completeness.
+
+**Output with the rewrite (excerpt)**
+
+> 2. **Recover.** Obtain separate retry approval. Retry only after export history and storage confirm no committed artifact or delivery. Reconcile partial, published, or ambiguous outputs before retrying to avoid duplicates or incomplete delivery.
+> 3. **Fix and verify.** Have renderer owners run size-matched trials and validate a cache fix. Check recovered PDFs against expected records and pages, confirm one complete artifact per export, and require peak PDF failures at or below 5% over seven days.
+
+Both answers located the spike. The rewrite also led to rules for safe retries,
+a check that each export produced one complete file, and a seven-day recovery target.
+[Full prompts, outputs, and shared evidence](examples/export-incident.md)
 
 ## How it works
 
