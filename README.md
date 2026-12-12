@@ -66,8 +66,9 @@ and is recommended below 80/100. This is an instruction-level safeguard.
 Readiness is the rubric total, separate from Jev's input ambition score.
 Rewrites preserve hard constraints and label unproven stretch targets as such.
 
-Claude Code uses `AskUserQuestion`. Codex needs `request_user_input` or
-`request_user_input_async`. Other hosts need a model-callable choice tool.
+Claude Code uses `AskUserQuestion`. Codex uses synchronous `request_user_input`
+(or `message_user__request_user_input`). Other hosts need a blocking native
+choice tool.
 When a picker is unavailable, the skill asks the agent to stop. The preview
 relies on the agent following the instructions and the host returning a
 structured selection.

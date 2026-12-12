@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Use the synchronous Codex picker so approval waits for a structured selection.
+
 ## 0.2.1
 
 - Preserve hard constraints in rewrites, calculate readiness from the rubric, and clarify the native Run instructions.

@@ -28,18 +28,18 @@ show the candidate and then say "A native approval chooser is unavailable in
 this session." Stop without printing a menu or saying a dialog is open.
 
 With a callable chooser, display the complete candidate and score before opening
-one native single-choice dialog. Use Claude Code's `AskUserQuestion`, Codex's `request_user_input` or
-`request_user_input_async` when exposed, or an equivalent native tool. In order:
+one native single-choice dialog. Use Claude Code's `AskUserQuestion`, Codex's synchronous `request_user_input` (including the namespaced
+`message_user__request_user_input`), or an equivalent blocking native tool on
+other hosts. In Codex, an async-only chooser counts as unavailable. Await any
+tool wrapper until it returns the structured selection. In order:
 
 1. `Run · 85/100 readiness` (replace 85 with the exact sum)
 2. `Regenerate`
 3. `Cancel`
 
 Only accept the explicit Run selection returned by this dialog for that exact
-candidate. An asynchronous acknowledgement that the dialog opened is pending.
-While pending, end the turn with the candidate awaiting selection and do no
-task work. Resume only on the host's structured selection for this question in
-this session. Ignore typed approvals, unrelated replies, and selections from
+candidate. Keep the turn waiting for the synchronous result. Resume only on
+the host's structured selection for this question in this session. Ignore typed approvals, unrelated replies, and selections from
 earlier dialogs as approvals of this candidate.
 
 - **Run:** Execute the exact candidate shown. Obtain separate approval for external
@@ -50,5 +50,5 @@ earlier dialogs as approvals of this candidate.
 - **Cancel:** Discard the candidate and stop. Dismissal, empty or free-form tool
   answers, and tool errors also end the preview without running the task.
 
-Only report an open dialog after the native tool acknowledges it. Never substitute
+Never announce a pending dialog based on a tool acknowledgment. Never substitute
 a text menu, typed commands, a copy-paste workflow, or a permission prompt.
