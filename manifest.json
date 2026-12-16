@@ -1,0 +1,27 @@
+{
+  "before": "63bce74caa02aedc2ce0f671611a8569d9580128",
+  "after": "d2c52dae97549e51cea77a6c7f00ccf358c2d357",
+  "parts": [
+    {
+      "name": "Skill homepage",
+      "desktop_before": "desktop-before.png",
+      "desktop_after": "desktop-after.png",
+      "mobile_before": "mobile-before.png",
+      "mobile_after": "mobile-after.png"
+    },
+    {
+      "name": "New install dialog from homepage",
+      "desktop_before": "desktop-before.png",
+      "desktop_after": "desktop-install.png",
+      "mobile_before": "mobile-before.png",
+      "mobile_after": "mobile-install.png"
+    },
+    {
+      "name": "New rewrite example from homepage",
+      "desktop_before": "desktop-before.png",
+      "desktop_after": "desktop-example.png",
+      "mobile_before": "mobile-before.png",
+      "mobile_after": "mobile-example.png"
+    }
+  ]
+}
