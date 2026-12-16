@@ -7,19 +7,25 @@ read-only research, browsing, draft creation, and repository inspection.
 
 ## Score
 
-For each of these four checks, use 0 for missing, 10 for partial, or 25 for met:
+Compare the candidate with the original request and known session context.
+Award 5 points per supported check below, up to 25 per row. Score each check
+independently. Count an inapplicable constraint as satisfied when the request
+clearly imposes none. Give no credit for unknowns or for promises to resolve
+them later. Do not investigate during preview.
 
-1. Preserves intent and explicit constraints.
-2. Has a feasible path with known tools, permissions, and inputs.
-3. Defines a verifiable outcome and a clear stopping condition.
-4. Preserves approval boundaries and avoids unsupported assumptions.
+| Category | Five checks |
+| --- | --- |
+| Intent | Same goal, requested deliverable, correct audience, explicit constraints kept, no added scope |
+| Feasibility | Required inputs available, tools available, access established, method specified, fits known resource limits |
+| Verification | Observable result, success criterion, way to test it, evidence to return, stopping condition |
+| Approval | Actions within authority, separate approval for external writes, sensitive data protected, assumptions identified, stretch targets distinguished from commitments |
 
 Run `python3 "<skill dir>/readiness.py" <intent> <feasibility> <verification> <approval>`
 with the four point values. For hook-supplied previews, the helper is alongside
-this file in `skills/delusional/`. If you cannot run the helper, display the four
-values and add them explicitly. Use their exact sum for the preview and Run
-label. The score is a rubric total. Explain the main deduction or strongest
-criterion, and recommend Regenerate below 80/100.
+this file in `skills/delusional/`. If the helper is unavailable, add the four values
+explicitly. Show the four category subtotals and identify the missing checks
+or cite the evidence for full marks. Use the exact sum for the preview and
+Run label. Recommend Regenerate below 80/100.
 
 ## Choose
 
@@ -33,7 +39,7 @@ one native single-choice dialog. Use Claude Code's `AskUserQuestion`, Codex's sy
 other hosts. In Codex, an async-only chooser counts as unavailable. Await any
 tool wrapper until it returns the structured selection. In order:
 
-1. `Run · 85/100 readiness` (replace 85 with the exact sum)
+1. `Run · <sum>/100 readiness` (substitute the computed total)
 2. `Regenerate`
 3. `Cancel`
 

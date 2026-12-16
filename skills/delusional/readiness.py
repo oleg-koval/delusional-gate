@@ -6,7 +6,7 @@ import argparse
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("points", type=int, nargs=4, choices=(0, 10, 25))
+    parser.add_argument("points", type=int, nargs=4, choices=range(0, 26, 5))
     points = parser.parse_args().points
     score = sum(points)
     print(f"Run · {score}/100 readiness")

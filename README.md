@@ -63,7 +63,10 @@ The menu shows **Run · readiness/100**, **Regenerate**, and **Cancel**. Use
 the host's selection controls. The skill instructs the agent to execute only the
 displayed candidate after a native Run choice. Regenerate opens a fresh preview
 and is recommended below 80/100. This is an instruction-level safeguard.
-Readiness is the rubric total, separate from Jev's input ambition score.
+Readiness measures how well the rewrite meets [20 checks](skills/delusional/preview.md#score)
+worth 5 points each. The preview shows the breakdown for intent, feasibility,
+verification and approval. The total is separate from Jev's input ambition
+score and does not predict the probability of success.
 Rewrites preserve hard constraints and label unproven stretch targets as such.
 
 Claude Code uses `AskUserQuestion`. Codex uses synchronous `request_user_input`
