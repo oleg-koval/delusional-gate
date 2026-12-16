@@ -21,3 +21,8 @@ Use the task supplied with the invocation. If no task follows the trigger, use
 the last user request. Read [rewrite.md](rewrite.md) and apply it. Then follow
 [preview.md](preview.md). If this skill is mentioned as the subject of an
 evaluation or a maintenance task, handle that request directly.
+
+## Example
+
+[Deployment case study](deployment-case-study.md) shows how a rewrite separated
+a local benchmark from an end-to-end release target.

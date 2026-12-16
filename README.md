@@ -39,6 +39,13 @@ Both answers located the spike. The rewrite also led to rules for safe retries,
 a check that each export produced one complete file, and a seven-day recovery target.
 [Full prompts, outputs, and shared evidence](examples/export-incident.md)
 
+## Deployment case study
+
+[Why an 88.6% faster local generator left the deployment goal open](skills/delusional/deployment-case-study.md)
+
+Follow a real session from **Regenerate** to **Run**, including the acceptance
+test and the comparison of 16,031 output files.
+
 ## How it works
 
 1. The `UserPromptSubmit` hook runs `scripts/delusional_gate.py`. Without "go delusional" it exits
