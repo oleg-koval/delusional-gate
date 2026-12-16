@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#110819">
+<title>Delusional — Liquid Oracle</title>
+<style>
+[hidden]{display:none}
+*{box-sizing:border-box}
+body{margin:0;background:#110819;color:#fff4d8;font:16px system-ui;overflow:hidden}
+main,canvas,body:after{position:fixed;inset:0;width:100%;height:100%}
+main{background:url(iris.webp) center/auto 122% no-repeat;touch-action:none;cursor:grab}
+main:active{cursor:grabbing}
+body:after{content:"";pointer-events:none;background:linear-gradient(#0b0219cc,transparent 17% 81%,#0b0219df)}
+header,footer{position:fixed;z-index:1;display:flex;align-items:center;gap:12px;left:4%;right:4%;pointer-events:none}
+header{top:max(22px,env(safe-area-inset-top))}
+footer{bottom:max(22px,env(safe-area-inset-bottom))}
+strong{font-size:clamp(14px,1.55vw,24px);letter-spacing:.18em;margin-right:auto}
+button{color:inherit;font:inherit;pointer-events:auto;background:#170b2070;border:1px solid #fff4d896;border-radius:28px;height:46px;min-width:46px;cursor:pointer}
+button:hover{background:#16071e}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+main:focus-visible{outline-offset:-5px}
+#share{padding:0 18px}
+nav{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:14px;letter-spacing:.08em}
+nav button{font-size:22px;border:none}
+#hint{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.05em;text-shadow:0 1px 5px #000}
+label{margin-left:auto;display:flex;align-items:center;gap:6px;pointer-events:auto;font-size:13px;background:#100819bf;padding:8px 12px;border-radius:20px;cursor:pointer}
+@media(max-width:900px){label{margin:0}footer{justify-content:center;flex-direction:column-reverse}#hint{position:static;transform:none;font-size:14px}}
+@media(max-width:720px){header{gap:7px}#share{padding:0 12px}}
+</style>
+<main tabindex="0" aria-label="Liquid Oracle. Drag or use arrow keys to steer. Move up to dive. Space pauses motion."><canvas></canvas></main>
+<header><strong>DELUSIONAL</strong><button id="motion" aria-label="Pause">Ⅱ</button><button id="share">Share ↗</button></header>
+<footer>
+<nav aria-label="Variations"><button id="prev" aria-label="Previous variation">←</button><span id="scene" aria-live="polite"></span><button id="next" aria-label="Next variation">→</button></nav>
+<span id="hint" role="status">Drag the pupil · ↑ Dive</span>
+<label><input id="usage" type="checkbox" autocomplete="off">Share anonymous usage with Roazon</label>
+</footer>
+<script src="oracle.js" defer></script>
+</html>
