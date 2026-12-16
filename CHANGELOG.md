@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Show readiness by category and award five points per supported check.
+
 ## 0.2.2
 
 - Use the synchronous Codex picker so approval waits for a structured selection.
