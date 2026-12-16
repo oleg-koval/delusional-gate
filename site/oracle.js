@@ -8,17 +8,22 @@ let paused = reduced.matches;
 let seed, x, y, time, frame, last;
 let draw;
 
-const usage = document.querySelector("#usage");
-const counted = new Set();
-function count(event) {
-  if (!usage.checked || counted.has(event)) return;
-  counted.add(event);
-  fetch("/count/" + event, {
-    method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
-    headers: { "X-Oracle-Consent": "accepted" },
-  }).catch(() => counted.delete(event));
-}
-usage.onchange = () => count("exposure");
+const setup = document.querySelector("#setup");
+const copy = document.querySelector("#copy");
+document.querySelector("#install").onclick = () => {
+  copy.textContent = "Copy command";
+  setup.showModal();
+};
+document.querySelector("#example").onclick = () => document.querySelector("#demo").showModal();
+copy.onclick = async () => {
+  const command = document.querySelector("#command").textContent;
+  try {
+    await navigator.clipboard.writeText(command);
+    copy.textContent = "Copied";
+  } catch {
+    window.prompt("Copy the install command", command);
+  }
+};
 
 function readScene() {
   const params = new URLSearchParams(location.hash.slice(1));
@@ -36,7 +41,6 @@ function save() {
 }
 
 function change(delta) {
-  count("use");
   seed = (seed - 1 + delta + 100) % 100 + 1;
   x = y = 0;
   save();
@@ -44,14 +48,14 @@ function change(delta) {
 }
 
 function steer(a, b) {
-  count("use");
   x = Number(clamp(a).toFixed(3));
   y = Number(clamp(b).toFixed(3));
   draw?.();
 }
 
 function drag(event) {
-  steer(event.clientX * 2 / innerWidth - 1, event.clientY * 2 / innerHeight - 1);
+  const box = stage.getBoundingClientRect();
+  steer((event.clientX - box.left) * 2 / box.width - 1, (event.clientY - box.top) * 2 / box.height - 1);
 }
 
 stage.onpointerdown = event => {
@@ -90,7 +94,7 @@ function playback(stop) {
 
 motion.onclick = () => playback(!paused);
 document.onkeydown = event => {
-  if (event.code === "Space" && !event.repeat && !event.target.matches("button, input")) {
+  if (event.code === "Space" && !event.repeat && !event.target.matches("button, a")) {
     event.preventDefault();
     playback(!paused);
   }
@@ -102,11 +106,9 @@ document.querySelector("#share").onclick = async () => {
   save();
   try {
     await navigator.clipboard.writeText(location.href);
-    count("copied");
     hint.textContent = "Link copied";
     setTimeout(() => { hint.textContent = "Drag the pupil · ↑ Dive"; }, 1800);
   } catch {
-    count("copy_failed");
     window.prompt("Copy this scene link", location.href);
   }
 };
@@ -191,9 +193,9 @@ function renderer(gl, image) {
 }
 
 function resize() {
-  const ratio = Math.min(devicePixelRatio, 2, 1920 / Math.max(innerWidth, innerHeight));
-  canvas.width = Math.round(innerWidth * ratio);
-  canvas.height = Math.round(innerHeight * ratio);
+  const ratio = Math.min(devicePixelRatio, 2, 1920 / Math.max(stage.clientWidth, stage.clientHeight));
+  canvas.width = Math.round(stage.clientWidth * ratio);
+  canvas.height = Math.round(stage.clientHeight * ratio);
   draw();
 }
 
@@ -203,7 +205,7 @@ art.decode().then(() => {
   const gl = canvas.getContext("webgl2", {alpha:false});
   if (!gl) throw Error("WebGL 2 unavailable");
   draw = renderer(gl, art);
-  window.onresize = resize;
+  new ResizeObserver(resize).observe(stage);
   resize();
   playback(paused);
 }).catch(error => {

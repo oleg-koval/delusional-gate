@@ -1,39 +1,95 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#110819">
-<title>Delusional — Liquid Oracle</title>
+<meta name="description" content="Turn a task into an ambitious, testable brief in Claude Code or Codex. Preview the rewrite and decide whether to run it.">
+<title>Delusional Gate | A prompt skill for Claude Code and Codex</title>
+<link rel="icon" href="logo.svg">
 <style>
-[hidden]{display:none}
 *{box-sizing:border-box}
-body{margin:0;background:#110819;color:#fff4d8;font:16px system-ui;overflow:hidden}
-main,canvas,body:after{position:fixed;inset:0;width:100%;height:100%}
-main{background:url(iris.webp) center/auto 122% no-repeat;touch-action:none;cursor:grab}
+[hidden]{display:none}
+body{margin:0;background:#100717;color:#fff4db;font:16px/1.5 system-ui;min-height:100svh;display:flex;flex-direction:column}
+header,footer,nav,.actions,strong{display:flex;align-items:center;gap:14px}
+header,footer,article{position:relative;margin:0 5%;pointer-events:none}
+header,footer{padding:24px 0}
+strong{font-size:19px;letter-spacing:-.04em;margin-right:auto;gap:9px}
+a,button{pointer-events:auto;color:inherit;font:inherit;cursor:pointer;text-underline-offset:5px}
+button,header a{border:1px solid #fff4db66;border-radius:32px;background:#11091bbc;min-height:44px;min-width:44px;padding:0 18px}
+header a{display:flex;align-items:center;text-decoration:none}
+button:hover,header a:hover{background:#56243e}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{position:absolute;inset:0 0 0 auto;width:64%;touch-action:none;cursor:grab;background:url(iris.webp) center/auto 122% no-repeat}
+main:focus-visible{outline-offset:-4px}
 main:active{cursor:grabbing}
-body:after{content:"";pointer-events:none;background:linear-gradient(#0b0219cc,transparent 17% 81%,#0b0219df)}
-header,footer{position:fixed;z-index:1;display:flex;align-items:center;gap:12px;left:4%;right:4%;pointer-events:none}
-header{top:max(22px,env(safe-area-inset-top))}
-footer{bottom:max(22px,env(safe-area-inset-bottom))}
-strong{font-size:clamp(14px,1.55vw,24px);letter-spacing:.18em;margin-right:auto}
-button{color:inherit;font:inherit;pointer-events:auto;background:#170b2070;border:1px solid #fff4d896;border-radius:28px;height:46px;min-width:46px;cursor:pointer}
-button:hover{background:#16071e}
-:focus-visible{outline:3px solid white;outline-offset:3px}
-main:focus-visible{outline-offset:-5px}
-#share{padding:0 18px}
-nav{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:14px;letter-spacing:.08em}
-nav button{font-size:22px;border:none}
-#hint{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.05em;text-shadow:0 1px 5px #000}
-label{margin-left:auto;display:flex;align-items:center;gap:6px;pointer-events:auto;font-size:13px;background:#100819bf;padding:8px 12px;border-radius:20px;cursor:pointer}
-@media(max-width:900px){label{margin:0}footer{justify-content:center;flex-direction:column-reverse}#hint{position:static;transform:none;font-size:14px}}
-@media(max-width:720px){header{gap:7px}#share{padding:0 12px}}
+canvas,main:after{position:absolute;inset:0;width:100%;height:100%}
+main:after{content:"";background:linear-gradient(90deg,#100717,transparent 42%),linear-gradient(#10071788,transparent 22% 78%,#100717aa)}
+article{margin-block:auto;padding:40px 0;max-width:48%}
+small{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em;color:#ffadc9}
+h1,h2{font:normal clamp(72px,8.7vw,162px)/.87 Georgia,serif;letter-spacing:-.065em;margin:24px 0}
+em{color:#ffa2c9}
+article p{font-size:clamp(17px,1.42vw,23px);max-width:36ch;margin:28px 0 32px;text-wrap:pretty}
+.actions{flex-wrap:wrap;gap:10px}
+.actions button{font-weight:600;min-height:50px;padding:0 22px}
+#install,#copy{background:#fff4db;color:#1b091c}
+#install:hover,#copy:hover{background:#ffb6d2}
+nav{font:14px ui-monospace,monospace}
+nav button,#motion{padding:0}
+#hint{margin-left:auto;font-size:14px;text-shadow:0 1px 5px #000}
+dialog{background:#1d1025;color:inherit;padding:clamp(22px,4vw,48px);border:1px solid #ffadc966;width:min(92%,590px);border-radius:24px}
+dialog::backdrop{background:#08020bc9}
+dialog form{float:right}
+dialog form button{padding:0}
+h2{font-size:clamp(34px,4vw,54px);line-height:1}
+code{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;color:#ffc8dd}
+pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
+@media(max-width:850px){
+ main{position:relative;width:100%;height:clamp(300px,47svh,540px)}
+ main:after{background:linear-gradient(#100717b8,transparent 28% 67%,#100717)}
+ header{position:absolute;top:0;width:90%;gap:6px;padding:12px 0}
+ strong{font-size:16px;gap:5px}strong img{width:32px}header a,#share{font-size:14px;padding:0 12px}
+ article{max-width:none;padding:0;margin:-12px 6% auto}
+ h1{font-size:clamp(48px,12.8vw,95px);margin:14px 0}h1 br{display:none}
+ article p{margin:18px 0 22px;max-width:44ch}
+ .actions button{font-size:14px;padding:0 14px}
+ footer{margin:12px 6% 0;flex-wrap:wrap;gap:8px;justify-content:space-between}nav{gap:7px}#hint{order:-1;width:100%;font-size:13px;color:#edc8d7}
+}
 </style>
 <main tabindex="0" aria-label="Liquid Oracle. Drag or use arrow keys to steer. Move up to dive. Space pauses motion."><canvas></canvas></main>
-<header><strong>DELUSIONAL</strong><button id="motion" aria-label="Pause">Ⅱ</button><button id="share">Share ↗</button></header>
+<header>
+ <strong><img src="logo.svg" width="44" alt="">Delusional Gate</strong>
+ <button id="motion" aria-label="Pause">Ⅱ</button>
+ <a href="https://github.com/oleg-koval/delusional-gate">GitHub ↗</a>
+</header>
+<article>
+ <small>Skill for Claude Code + Codex</small>
+ <h1>Go <br><em>delusional.</em></h1>
+ <p>Turn a rough prompt into an ambitious brief. Keep your constraints, define what success looks like, and review the rewrite before anything runs.</p>
+ <div class="actions"><button id="install">Install skill</button><button id="example">See a rewrite</button></div>
+</article>
 <footer>
-<nav aria-label="Variations"><button id="prev" aria-label="Previous variation">←</button><span id="scene" aria-live="polite"></span><button id="next" aria-label="Next variation">→</button></nav>
-<span id="hint" role="status">Drag the pupil · ↑ Dive</span>
-<label><input id="usage" type="checkbox" autocomplete="off">Share anonymous usage with Roazon</label>
+ <nav aria-label="Variations"><button id="prev" aria-label="Previous variation">←</button><span id="scene"></span><button id="next" aria-label="Next variation">→</button></nav>
+ <span id="hint" role="status">Drag the pupil · ↑ Dive</span><button id="share">Share</button>
 </footer>
+<dialog id="setup" aria-labelledby="setup-title">
+ <form method="dialog"><button aria-label="Close">✕</button></form>
+ <small>Skill only · No API key</small>
+ <h2 id="setup-title">Install the skill</h2>
+ Run this in your terminal.
+ <pre><code id="command">npx skills add oleg-koval/delusional-gate</code></pre>
+ <button id="copy" aria-live="polite">Copy command</button>
+ <p>In Claude Code, type <code>/delusional</code> followed by your task. In Codex, use <code>$delusional</code>.</p>
+ <p>Prefer to trigger it by saying “go delusional”? The optional hook needs a TypeSafe Jev key and sends a masked excerpt for scoring.</p>
+ <a href="https://github.com/oleg-koval/delusional-gate#install">Hook setup and requirements ↗</a>
+</dialog>
+<dialog id="demo" aria-labelledby="demo-title">
+ <form method="dialog"><button aria-label="Close">✕</button></form>
+ <small>Synthetic incident · Original prompt</small>
+ <h2 id="demo-title">What should we do about these export failures?</h2>
+ <small>Rewrite excerpt</small>
+ <p>“Explain which failed exports can be retried safely, where a retry could create duplicates or incomplete output, and how to check recovered exports for completeness.”</p>
+ <p>The skill scores readiness out of 100 for intent, feasibility, verification and approval. Choose <b>Run</b>, <b>Regenerate</b> or <b>Cancel</b> in your coding assistant. External changes need separate approval.</p>
+ <a href="https://github.com/oleg-koval/delusional-gate/blob/main/examples/export-incident.md">Compare both answers ↗</a>
+</dialog>
 <script src="oracle.js" defer></script>
 </html>

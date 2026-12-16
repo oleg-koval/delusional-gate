@@ -1,5 +1,7 @@
 # delusional-gate
 
+[Skill example and installation](https://delusional.olegkoval.com/)
+
 <img src="./assets/logo.png" width="96" height="96" alt="Pink elephant with a daisy and raised trunk">
 
 Say "go delusional" to turn a task into a brief with a bigger goal and a clear
