@@ -11,6 +11,7 @@ let draw;
 const setup = document.querySelector("#setup");
 const copy = document.querySelector("#copy");
 document.querySelector("#install").onclick = () => {
+  reset();
   copy.textContent = "Copy command";
   setup.showModal();
 };
