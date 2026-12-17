@@ -5,13 +5,14 @@
 <meta name="theme-color" content="#110819">
 <meta name="description" content="Turn a task into an ambitious, testable brief in Claude Code or Codex. Preview the rewrite and decide whether to run it.">
 <title>Delusional Gate | A prompt skill for Claude Code and Codex</title>
+<link rel="preload" href="iris-small.webp" as="image" fetchpriority="high">
 <link rel="icon" href="logo.svg">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none}
 body{margin:0;background:#100717;color:#fff4db;font:16px/1.5 system-ui;--u:min(1svh,1.42vw)}
 main,canvas,main:after{position:absolute;inset:0;width:100%;height:100%}
-main{position:fixed;overflow:hidden;background:#100717 url(iris.webp) center/calc(160 * var(--u)) auto no-repeat;touch-action:none;cursor:grab}
+main{position:fixed;overflow:hidden;background:#100717 url(iris-small.webp) center/calc(160 * var(--u)) auto no-repeat;touch-action:none;cursor:grab}
 canvas{transform-origin:50% calc(50% + 21 * var(--u))}
 main:after{content:"";pointer-events:none;background:linear-gradient(#0b0219cb,transparent 23% 73%,#080312ed)}
 main:active{cursor:grabbing}
@@ -38,9 +39,12 @@ nav button,#motion{padding:0}
 @media(max-width:850px){#sound:after,#sound[aria-pressed=true]:after{content:none}#sound{padding:0}#sound[aria-pressed=false] svg{opacity:.7}}
 #hint{margin-left:auto;font-size:14px}
 #example{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:0;width:calc(50 * var(--u));height:calc(52 * var(--u));border:none;border-radius:50%;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-h1{position:fixed;pointer-events:none;left:50%;top:calc(50% - 7 * var(--u));transform:translate(-50%,-50%);margin:0;text-align:center;font:italic calc(7.5 * var(--u))/.94 Georgia,serif;letter-spacing:-.055em;text-shadow:0 2px 10px #000}
+#intro{position:fixed;pointer-events:none;left:50%;top:calc(50% - 4 * var(--u));transform:translate(-50%,-50%);width:min(92vw,54 * var(--u));text-align:center;text-shadow:0 2px 8px #000,0 0 16px #000}
+h1{margin:0;font:italic calc(7 * var(--u))/.94 Georgia,serif;letter-spacing:-.055em}
+#intro p{margin:calc(2 * var(--u)) auto 0;font-size:clamp(15px,2.1svh,21px);line-height:1.4;max-width:34ch;text-wrap:balance}
+#intro strong{display:block;font:600 clamp(13px,1.8svh,17px)/1.4 system-ui;color:#ffda90;margin:0 0 calc(2 * var(--u))}
 h1 span{display:inline-block}
-#example b{position:absolute;white-space:nowrap;top:calc(50% + 30 * var(--u));left:50%;transform:translateX(-50%);text-shadow:0 2px 8px #000;font-weight:600;background:#140815b8;padding:8px 18px;border-radius:32px}
+#example b{position:absolute;white-space:nowrap;top:calc(50% + 30 * var(--u));left:50%;transform:translateX(-50%);text-shadow:0 2px 8px #000;font-weight:600;background:#140815ed;padding:8px 18px;border-radius:32px}
 #example b:before{content:"✦";display:block;margin:-6px auto 2px;font-size:24px;color:#ffdf92}
 #example:active b,#example:hover b{background:#17081bf5}
 #orbit{position:fixed;top:50%;left:50%;pointer-events:none}
@@ -61,9 +65,18 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
 @media(max-width:760px){
  header,footer,nav{gap:6px}#hint{position:fixed;top:calc(50% - 37 * var(--u));padding:5px 12px;border-radius:20px;background:#100717d9;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
  header a{display:none}strong img{width:30px}#install,#share{font-size:14px;padding:0 12px}
- footer{justify-content:space-between}#example b{top:calc(50% + 33 * var(--u))}
+ footer{justify-content:space-between}#example b{top:calc(50% + 34 * var(--u))}
+ #intro{width:90vw;background:radial-gradient(ellipse,#08030bed 38%,transparent 73%);padding:30px 0}#intro p{max-width:29ch}#hint:empty{display:none}
 }
-@media(max-height:600px){#example b:before{display:none}#hint{display:none}nav{margin-right:auto}#example b{top:calc(50% + 28 * var(--u))}}
+@media(max-height:600px){#intro{width:92vw;top:46%}#intro p{max-width:min(42ch,76vw);font-size:14px}#example b:before{display:none}#hint{display:none}nav{margin-right:auto}#example b{top:calc(50% + 28 * var(--u))}}
+@media(max-height:460px) and (orientation:landscape){
+ #intro{top:47%;width:min(92vw,460px)}
+ #intro p{line-height:1.25;margin-top:5px}
+ #intro strong{margin-bottom:4px}
+ h1 br{display:none}h1 br + span{margin-left:.22em}
+ #example b{top:calc(50% + 17 * var(--u))}
+ #orbit{display:none}
+}
 @media(max-width:370px){footer{left:2%;right:2%;gap:3px}nav{gap:3px;font-size:12px;white-space:nowrap}header{left:2%;right:2%;gap:3px}strong{font-size:14px;gap:3px}#install{padding:0 9px}}
 @media(prefers-reduced-motion:reduce){#orbit i{animation:none}}
 </style>
@@ -75,12 +88,16 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
  <button id="motion" aria-label="Pause">Ⅱ</button>
  <button id="install">Install skill ↗</button>
 </header>
-<h1 aria-label="Why do exports fail?">Why do<br>exports<br>fail?</h1>
-<button id="example" aria-haspopup="dialog"><b>Hold to rewrite</b></button>
+<div id="intro">
+ <strong>A skill for Claude Code and Codex</strong>
+ <h1 aria-label="Rewrite your prompt">Rewrite your<br>prompt.</h1>
+ <p>Delusional Gate rewrites a simple task into a more ambitious goal with a clear test for success. You decide whether to run it.</p>
+</div>
+<button id="example" aria-haspopup="dialog"><b>See an example</b></button>
 <footer>
  <nav aria-label="Variations"><button id="prev" aria-label="Previous variation">←</button><span id="scene"></span><button id="next" aria-label="Next variation">→</button></nav>
  <button id="sound" hidden aria-label="Ambient sound" aria-pressed="false" title="Toggle ambient sound"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/><path class="slash" d="M3 2L22 22"/></svg></button>
- <span id="hint" role="status">A prompt skill for Claude Code + Codex</span><button id="share">Share</button>
+ <span id="hint" role="status"></span><button id="share">Share</button>
 </footer>
 <dialog id="setup" aria-labelledby="setup-title">
  <form method="dialog"><button aria-label="Close">✕</button></form>
@@ -95,14 +112,14 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
 </dialog>
 <dialog id="demo" aria-labelledby="demo-title">
  <form method="dialog"><button aria-label="Close">✕</button></form>
- <small>Delusional Gate · Example rewrite</small>
- <h2 id="demo-title">Restore reliable exports.</h2>
- <p><b>Goal</b><br>Trace every failed export to its cause. Separate confirmed findings from theories and flag missing evidence.</p>
- <p><b>Constraints</b><br>Identify which jobs can be retried without duplicates. Get approval before rerunning jobs or changing production.</p>
- <p><b>Proof</b><br>Check that each recovered file is complete. Define a measurable threshold for resuming the rollout.</p>
- <p>The skill scores the brief out of 100 for readiness. In Claude Code or Codex, choose Run, Regenerate or Cancel.</p>
+ <small>Your prompt</small>
+ <h2 id="demo-title">“Make this site faster.”</h2>
+ <small>Delusional Gate rewrite</small>
+ <p>Make the homepage usable within one second on a slow mobile connection, even on a first visit.</p>
+ <p>Find what delays the first interaction. Keep the animation and sound. Load the text and controls first, then bring in the high-resolution artwork.</p>
+ <p>Test five cold visits at 1.5 Mbps. Report the median time until the portal responds to a drag, before and after the change.</p>
+ <p><b>You decide what happens next.</b><br>In Claude Code or Codex, run the rewrite, ask for another version, or cancel.</p>
  <button id="try">Install skill ↗</button>
- <p><a href="https://github.com/oleg-koval/delusional-gate/blob/main/examples/export-incident.md">Read the full synthetic example ↗</a></p>
 </dialog>
 <script src="sound.js" defer></script>
 <script src="oracle.js" defer></script>

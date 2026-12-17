@@ -40,8 +40,8 @@ letters.forEach((letter, i) => {
   const glyph = document.createElement("i");
   glyph.textContent = letter.textContent;
   glyph.style.setProperty("--angle", (102 + i * 7) + "deg");
-  glyph.style.setProperty("--radius", "calc(" + (23 + i * i * .085) + " * var(--u))");
-  glyph.style.fontSize = "calc(" + (1.2 + i * .21) + " * var(--u))";
+  glyph.style.setProperty("--radius", "calc(" + (32 + i * i * .045) + " * var(--u))");
+  glyph.style.fontSize = "calc(" + (1.2 + i * .13) + " * var(--u))";
   orbit.append(glyph);
 });
 
@@ -179,7 +179,6 @@ function playback(stop) {
     draw?.();
   }
   document.body.classList.toggle("still", stop);
-  example.querySelector("b").textContent = stop || reduced.matches ? "Show rewrite" : "Hold to rewrite";
   motion.textContent = paused ? "▶" : "Ⅱ";
   motion.setAttribute("aria-label", paused ? "Play" : "Pause");
   cancelAnimationFrame(frame);
@@ -204,7 +203,7 @@ document.querySelector("#share").onclick = async () => {
   try {
     await navigator.clipboard.writeText(location.href);
     hint.textContent = "Link copied";
-    setTimeout(() => { hint.textContent = "A prompt skill for Claude Code + Codex"; }, 1800);
+    setTimeout(() => { hint.textContent = ""; }, 1800);
   } catch {
     window.prompt("Copy this scene link", location.href);
   }
@@ -291,11 +290,21 @@ function renderer(gl, image) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  function upload(texture) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texture);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  upload(image);
   for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) {
     gl.texParameteri(gl.TEXTURE_2D, wrap, gl.MIRRORED_REPEAT);
   }
-  gl.generateMipmap(gl.TEXTURE_2D);
+  const detail = new Image();
+  detail.fetchPriority = "low";
+  detail.src = "iris.webp";
+  detail.decode().then(() => {
+    upload(detail);
+    draw();
+  }).catch(error => console.warn("Keeping the low-resolution iris", error));
   const uniform = key => gl.getUniformLocation(program, key);
   const wake = uniform("wake[0]"), gravity = uniform("gravity");
   const size = uniform("size"), aim = uniform("aim"), t = uniform("t"), variant = uniform("variant");
@@ -318,8 +327,9 @@ function resize() {
   draw();
 }
 
+playback(paused);
 const art = new Image();
-art.src = "iris.webp";
+art.src = "iris-small.webp";
 art.decode().then(() => {
   const gl = canvas.getContext("webgl2", {alpha:false});
   if (!gl) throw Error("WebGL 2 unavailable");
@@ -334,5 +344,5 @@ art.decode().then(() => {
   canvas.hidden = true;
   playback(true);
   motion.hidden = true;
-  hint.textContent = "A prompt skill for Claude Code + Codex";
+  hint.textContent = "";
 });
