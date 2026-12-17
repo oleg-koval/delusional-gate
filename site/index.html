@@ -29,7 +29,7 @@ main:focus-visible{outline-offset:-4px}
 #install:hover,#copy:hover{background:#ffb6d2}
 nav{font:14px ui-monospace,monospace}
 nav button,#motion{padding:0}
-#sound{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;padding:0 12px}
+#sound:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;padding:0 12px}
 #sound svg{stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
 #sound[aria-pressed=true] .slash{display:none}
 #sound:after{content:"Sound off"}
