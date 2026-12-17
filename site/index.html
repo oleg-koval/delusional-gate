@@ -78,7 +78,10 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
 #lens{position:fixed;left:50%;top:calc(50% + 28 * var(--u));transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap}
 #lens button{background:#180719ee;font-size:clamp(13px,1.8svh,16px);font-weight:600;padding:0 clamp(10px,2vw,20px)}
 #lens button:hover{background:#572245}
-#lens #camera{background:#ffde94;color:#230f23;border-color:#ffeab9}
+#photo,.mirroring #show{display:none}
+.mirroring #photo{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
+.mirroring #camera{vertical-align:middle}
+#lens #photo,#lens #camera{background:#ffde94;color:#230f23;border-color:#ffeab9}
 #camera:before{content:"◉";margin-right:6px}
 #lens #camera[aria-pressed=true]{background:#381329;color:#fff4db}
 #camera[aria-pressed=true]:before{content:"■";color:#ff879e}
@@ -105,6 +108,10 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
 <button id="example" aria-label="Hold to see a prompt rewrite" aria-haspopup="dialog"></button>
 <div id="lens">
  <button id="show" aria-haspopup="dialog">See an example</button>
+ <button id="photo" title="Download a circular profile picture" aria-describedby="privacy">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h5l2-3h4l2 3h5v15H3z"/><circle cx="12" cy="13" r="4"/></svg>
+  Take photo
+ </button>
  <button id="camera" aria-describedby="privacy" aria-pressed="false" hidden>Use my camera</button>
  <span id="privacy" role="status" hidden>Video stays on this device · No mic</span>
 </div>

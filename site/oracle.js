@@ -347,6 +347,30 @@ function renderer(gl, image) {
   const uniform = key => gl.getUniformLocation(program, key);
   const inputs = ["live","past1","past2","past3","past4"].map(uniform);
   const age = uniform("mirrorAge"), crop = uniform("crop");
+  // Redraw the last displayed textures at export resolution, without advancing the video.
+  document.querySelector("#photo").onclick = () => {
+    if (!mirror?.render || gl.isContextLost()) return;
+    const portrait = document.createElement("canvas");
+    portrait.width = portrait.height = 1024;
+    const ctx = portrait.getContext("2d");
+    try {
+      // The mirror fades out at radius .34. Keep a narrow ring of the painted iris.
+      canvas.width = canvas.height = 1366;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(size, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      ctx.arc(512, 512, 512, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(canvas, -171, -171);
+    } finally {
+      resize();
+    }
+    const link = document.createElement("a");
+    link.download = "delusional-avatar.png";
+    link.href = portrait.toDataURL("image/png");
+    link.click();
+    privacy.textContent = "Profile photo · 1024 × 1024 PNG";
+  };
   const wake = uniform("wake[0]"), gravity = uniform("gravity");
   const size = uniform("size"), aim = uniform("aim"), t = uniform("t"), variant = uniform("variant");
   return () => {
