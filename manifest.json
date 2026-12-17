@@ -1,0 +1,27 @@
+{
+  "before": "ceb07ba228cc5c59a70e298b5e2ac714d3d8f033",
+  "after": "02768e3162d7091623e7ca68907531fe750815df",
+  "parts": [
+    {
+      "name": "Sound control and ambient iris",
+      "desktop_before": "desktop-before.png",
+      "desktop_after": "desktop-after.png",
+      "mobile_before": "mobile-before.png",
+      "mobile_after": "mobile-after.png"
+    },
+    {
+      "name": "Dragging the iris",
+      "desktop_before": "desktop-drag-before.png",
+      "desktop_after": "desktop-drag-after.png",
+      "mobile_before": "mobile-drag-before.png",
+      "mobile_after": "mobile-drag-after.png"
+    },
+    {
+      "name": "Rewrite pull",
+      "desktop_before": "desktop-pull-before.png",
+      "desktop_after": "desktop-pull-after.png",
+      "mobile_before": "mobile-pull-before.png",
+      "mobile_after": "mobile-pull-after.png"
+    }
+  ]
+}
