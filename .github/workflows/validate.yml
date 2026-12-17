@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Unit tests
         run: python3 -m pip install --quiet pytest && python3 -m pytest -q tests
+      - name: Pi preview tests
+        run: npm test
 
   plugin-version:
     runs-on: ubuntu-latest

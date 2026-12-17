@@ -6,7 +6,7 @@
 
 Say "go delusional" to turn a task into a brief with a bigger goal and a clear
 definition of done. The rewrite can propose a stretch target and keeps your
-approved scope. Works in Claude Code and Codex CLI.
+approved scope. Works in Claude Code and Codex CLI, and on demand in Pi.
 
 Prompts without the trigger phrase are never scored, rewritten or sent anywhere. For triggered prompts, the hook supplies the candidate and preview instructions to the session agent.
 
@@ -67,7 +67,8 @@ test and the comparison of 16,031 output files.
    `~/.local/state/delusional-gate/events.jsonl`.
 7. `DELUSIONAL_ACTIVE=1` is set for the rewrite child, so the hook never re-enters itself.
 
-On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex.
+On demand, without the hook: `/delusional <task>` in Claude Code, `$delusional <task>` in Codex,
+and `/skill:delusional <task>` in Pi.
 The menu shows **Run · readiness/100**, **Regenerate**, and **Cancel**. Use
 the host's selection controls. The skill instructs the agent to execute only the
 displayed candidate after a native Run choice. Regenerate opens a fresh preview
@@ -79,8 +80,9 @@ score and does not predict the probability of success.
 Rewrites preserve hard constraints and label unproven stretch targets as such.
 
 Claude Code uses `AskUserQuestion`. Codex uses synchronous `request_user_input`
-(or `message_user__request_user_input`). Other hosts need a blocking native
-choice tool.
+(or `message_user__request_user_input`). Pi uses the package's
+`delusional_preview` tool in its interactive TUI. Other hosts need a blocking
+native choice tool.
 When a picker is unavailable, the skill asks the agent to stop. The preview
 relies on the agent following the instructions and the host returning a
 structured selection.
@@ -111,6 +113,17 @@ Press **Shift+Left** to focus the dialog, then choose **1**, **2**, or **3**
 ```sh
 npx skills add oleg-koval/delusional-gate
 ```
+
+**Pi (interactive skill and native picker, no trigger hook or Jev key):**
+
+```sh
+pi install git:github.com/oleg-koval/delusional-gate
+```
+
+Restart Pi or use `/reload`, then run `/skill:delusional <task>`. If the skill
+is already installed separately, remove the duplicate so Pi loads the packaged
+copy. If your tool allowlist hides the picker, add `delusional_preview`.
+Print and RPC modes cannot approve the candidate.
 
 **Codex hook:**
 
@@ -173,6 +186,7 @@ the log once you have real triggers, not only the fixtures.
 ```sh
 bash tests/check.sh
 python3 -m pytest -q tests      # or: uvx pytest -q tests
+npm test                       # Pi picker tests, Node 22.13+
 ```
 
 Jev and the rewrite subprocess are mocked; no network, no model calls.

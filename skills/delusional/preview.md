@@ -43,6 +43,11 @@ tool wrapper until it returns the structured selection. In order:
 2. `Regenerate`
 3. `Cancel`
 
+In Pi, call `delusional_preview` with the exact candidate and four point values
+(`intent`, `feasibility`, `verification`, `approval`). Only `details.decision: run`
+with that exact `details.candidate` approves it. Treat `regenerate` as Regenerate
+and any other outcome as a stop.
+
 Only accept the explicit Run selection returned by this dialog for that exact
 candidate. Keep the turn waiting for the synchronous result. Resume only on
 the host's structured selection for this question in this session. Ignore typed approvals, unrelated replies, and selections from
