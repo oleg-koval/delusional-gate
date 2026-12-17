@@ -29,6 +29,13 @@ main:focus-visible{outline-offset:-4px}
 #install:hover,#copy:hover{background:#ffb6d2}
 nav{font:14px ui-monospace,monospace}
 nav button,#motion{padding:0}
+#sound{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;padding:0 12px}
+#sound svg{stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+#sound[aria-pressed=true] .slash{display:none}
+#sound:after{content:"Sound off"}
+#sound[aria-pressed=true]{color:#1b091c;background:#ffdb97}
+#sound[aria-pressed=true]:after{content:"Sound on"}
+@media(max-width:850px){#sound:after,#sound[aria-pressed=true]:after{content:none}#sound{padding:0}#sound[aria-pressed=false] svg{opacity:.7}}
 #hint{margin-left:auto;font-size:14px}
 #example{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:0;width:calc(50 * var(--u));height:calc(52 * var(--u));border:none;border-radius:50%;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 h1{position:fixed;pointer-events:none;left:50%;top:calc(50% - 7 * var(--u));transform:translate(-50%,-50%);margin:0;text-align:center;font:italic calc(7.5 * var(--u))/.94 Georgia,serif;letter-spacing:-.055em;text-shadow:0 2px 10px #000}
@@ -57,7 +64,7 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
  footer{justify-content:space-between}#example b{top:calc(50% + 33 * var(--u))}
 }
 @media(max-height:600px){#example b:before{display:none}#hint{display:none}nav{margin-right:auto}#example b{top:calc(50% + 28 * var(--u))}}
-@media(max-width:370px){header{left:2%;right:2%;gap:3px}strong{font-size:14px;gap:3px}#install{padding:0 9px}}
+@media(max-width:370px){footer{left:2%;right:2%;gap:3px}nav{gap:3px;font-size:12px;white-space:nowrap}header{left:2%;right:2%;gap:3px}strong{font-size:14px;gap:3px}#install{padding:0 9px}}
 @media(prefers-reduced-motion:reduce){#orbit i{animation:none}}
 </style>
 <main tabindex="0" aria-label="Drag the iris or use arrow keys to steer. Space pauses motion."><canvas></canvas></main>
@@ -72,6 +79,7 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
 <button id="example" aria-haspopup="dialog"><b>Hold to rewrite</b></button>
 <footer>
  <nav aria-label="Variations"><button id="prev" aria-label="Previous variation">←</button><span id="scene"></span><button id="next" aria-label="Next variation">→</button></nav>
+ <button id="sound" hidden aria-label="Ambient sound" aria-pressed="false" title="Toggle ambient sound"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/><path class="slash" d="M3 2L22 22"/></svg></button>
  <span id="hint" role="status">A prompt skill for Claude Code + Codex</span><button id="share">Share</button>
 </footer>
 <dialog id="setup" aria-labelledby="setup-title">
@@ -96,5 +104,6 @@ pre{white-space:pre-wrap;background:#100717;padding:16px;border-radius:12px}
  <button id="try">Install skill ↗</button>
  <p><a href="https://github.com/oleg-koval/delusional-gate/blob/main/examples/export-incident.md">Read the full synthetic example ↗</a></p>
 </dialog>
+<script src="sound.js" defer></script>
 <script src="oracle.js" defer></script>
 </html>

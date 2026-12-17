@@ -6,7 +6,14 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = n => Math.max(-1, Math.min(1, n));
 let paused = reduced.matches;
 let seed, x, y, time, frame, last;
-let draw;
+let draw, pull = 0;
+const wakes = new Float32Array(24);
+function disturb(a, b, strength) {
+  if (paused || reduced.matches) return;
+  if (strength < 1 && time - wakes[2] < .065) return;
+  wakes.copyWithin(4, 0, 20);
+  wakes.set([a, b, time, strength]);
+}
 
 const setup = document.querySelector("#setup");
 const copy = document.querySelector("#copy");
@@ -40,11 +47,13 @@ letters.forEach((letter, i) => {
 
 let flight = [];
 const reset = () => {
+  if (flight.length) window.portalAudio?.steer(x, y);
   flight.forEach(animation => animation.cancel());
   flight = [];
 };
 function launch() {
   if (paused || reduced.matches || flight.length) return;
+  window.portalAudio?.steer(x, y, 1);
   const box = example.getBoundingClientRect();
   const vanish = box.top + box.height * .91;
   flight = letters.map((letter, i) => {
@@ -74,6 +83,7 @@ example.onclick = async () => {
   const current = flight;
   await Promise.allSettled(current.map(animation => animation.finished));
   if (current !== flight || setup.open || demo.open) return;
+  if (!flight.length) window.portalAudio?.steer(x, y, 1);
   demo.showModal();
   reset();
 };
@@ -101,6 +111,8 @@ function readScene() {
   x = clamp(Number(params.get("x")) || 0);
   y = clamp(Number(params.get("y")) || 0);
   time = 0;
+  wakes.fill(0);
+  window.portalAudio?.steer(x, y);
   document.querySelector("#scene").textContent = String(seed).padStart(3, "0") + " / 100";
   draw?.();
 }
@@ -119,6 +131,8 @@ function change(delta) {
 function steer(a, b) {
   x = Number(clamp(a).toFixed(3));
   y = Number(clamp(b).toFixed(3));
+  disturb(x, y, .94);
+  window.portalAudio?.steer(x, y);
   draw?.();
 }
 
@@ -130,9 +144,13 @@ function drag(event) {
 stage.onpointerdown = event => {
   stage.setPointerCapture(event.pointerId);
   drag(event);
+  disturb(x, y, 1);
 };
 stage.onpointermove = event => {
   if (stage.hasPointerCapture(event.pointerId)) drag(event);
+  else if (event.pointerType === "mouse") {
+    disturb(event.clientX * 2 / innerWidth - 1, event.clientY * 2 / innerHeight - 1, .42);
+  }
 };
 stage.onlostpointercapture = save;
 stage.onkeydown = event => {
@@ -144,7 +162,9 @@ stage.onkeydown = event => {
 };
 
 function tick(now) {
-  time += Math.min(50, now - last) / 1000;
+  const elapsed = Math.min(50, now - last) / 1000;
+  time += elapsed;
+  pull += ((flight.length ? 1 : 0) - pull) * (1 - Math.exp(-elapsed * 3));
   last = now;
   draw();
   frame = requestAnimationFrame(tick);
@@ -152,7 +172,12 @@ function tick(now) {
 
 function playback(stop) {
   paused = stop;
-  if (stop) reset();
+  if (stop) {
+    reset();
+    pull = 0;
+    wakes.fill(0);
+    draw?.();
+  }
   document.body.classList.toggle("still", stop);
   example.querySelector("b").textContent = stop || reduced.matches ? "Show rewrite" : "Hold to rewrite";
   motion.textContent = paused ? "▶" : "Ⅱ";
@@ -205,19 +230,50 @@ function renderer(gl, image) {
     precision highp float;
     uniform sampler2D iris;
     uniform vec2 size, aim;
-    uniform float t, variant;
+    uniform float t, variant, gravity;
+    uniform vec4 wake[6];
+    vec2 spin(vec2 v, float angle){
+      float c = cos(angle), s = sin(angle);
+      return mat2(c,s,-s,c)*v;
+    }
     out vec4 color;
     void main(){
       vec2 p = (gl_FragCoord.xy - size*.5)*vec2(1.,-1.) / min(size.y,size.x*1.42);
       float phase = (variant-37.)*2.39996;
+      vec2 original = p;
+      float paint = smoothstep(.225,.32,length(p));
+      float energy = 0.;
+      for(int i=0;i<6;i++) {
+        float age = t - wake[i].z;
+        if(age>1.8 || wake[i].w==0.) continue;
+        vec2 center = wake[i].xy * size*.5 / min(size.y,size.x*1.42);
+        vec2 delta = p-center;
+        float d = dot(delta,delta);
+        float force = wake[i].w * exp(-d*44.-age*2.7) * paint;
+        p += spin(delta,force*1.3)-delta;
+        energy += force;
+      }
       float r = length(p);
       float a = atan(p.y,p.x+.0001);
       float flow = smoothstep(.23,.36,r)*(1.-smoothstep(.38,.57,r));
       float ripple = sin(t*.67+phase+34.*r)+.32*sin(a*8.+t);
-      vec2 uv = p + flow*(vec2(-p.y,p.x)*.052*ripple - aim*.074);
+      float ribbon = sin(11.*a + 32.*r + phase + 1.6*sin(5.*a-1.1*t) - t*.7);
+      float bend = flow*(.09*ripple + .036*ribbon) + gravity*paint*2.8/(1.+r*3.);
+      vec2 uv = spin(p,bend)*(1.+gravity*paint*.53) - flow*aim*.074;
       uv -= aim*.025*(1.-smoothstep(.16,.27,r));
       if(abs(uv.y)>.36) uv.y=sign(uv.y)*(.36+.17*(1.-exp(-5.88*(abs(uv.y)-.36))));
       vec3 ink = texture(iris,uv/vec2(1.6,1.067)+.5).rgb;
+      // Sparse arcs follow the curled paint, with a different orbit on each ring.
+      float ring = floor(r*92.);
+      float trail = fract(a/6.2831853 * 24. + ring*7.37 + t*(.15+.18*sin(ring)) + phase);
+      float streak = smoothstep(.8,.98,trail)*(1.-smoothstep(.98,1.,trail));
+      float grain = abs(fract(r*92.)-.5);
+      float glint = exp(-grain*grain*72.)*pow(max(0.,sin(ring*23.)),4.)*flow;
+      ink += vec3(1.,.79,.41)*glint*streak*(.7+min(energy,1.)+gravity);
+      float light = pow(.5+.5*ribbon, 13.) * flow;
+      ink += vec3(.96,.43,.09)*light*(.34+gravity);
+      ink += vec3(.18,.62,.97)*min(energy,1.)*pow(.5+.5*cos(r*170.+a*7.-t*5.),8.);
+      ink += vec3(1.,.51,.13)*exp(-abs(length(original)-.278)*130.)*(.25+gravity);
       // Project sparks from successive depths along the golden corridor.
       vec2 ray = p - vec2(.0,.211) + aim*.025;
       float depth = -log(max(.001,length(ray)));
@@ -241,6 +297,7 @@ function renderer(gl, image) {
   }
   gl.generateMipmap(gl.TEXTURE_2D);
   const uniform = key => gl.getUniformLocation(program, key);
+  const wake = uniform("wake[0]"), gravity = uniform("gravity");
   const size = uniform("size"), aim = uniform("aim"), t = uniform("t"), variant = uniform("variant");
   return () => {
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -248,6 +305,8 @@ function renderer(gl, image) {
     gl.uniform2f(aim, x, y);
     gl.uniform1f(t, time);
     gl.uniform1f(variant, seed);
+    gl.uniform4fv(wake, wakes);
+    gl.uniform1f(gravity, pull);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
