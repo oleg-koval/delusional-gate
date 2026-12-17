@@ -1,0 +1,27 @@
+{
+  "before": "e211a46be559b300cbb004e1fc1c4c92525fbd0c",
+  "after": "8bb15eccbe978715d3b8a73e8c4406da33cb29cd",
+  "parts": [
+    {
+      "name": "Portal homepage",
+      "desktop_before": "desktop-before.png",
+      "desktop_after": "desktop-after.png",
+      "mobile_before": "mobile-before.png",
+      "mobile_after": "mobile-after.png"
+    },
+    {
+      "name": "Prompt rewrite",
+      "desktop_before": "desktop-example-before.png",
+      "desktop_after": "desktop-example-after.png",
+      "mobile_before": "mobile-example-before.png",
+      "mobile_after": "mobile-example-after.png"
+    },
+    {
+      "name": "Skill installation",
+      "desktop_before": "desktop-install-before.png",
+      "desktop_after": "desktop-install-after.png",
+      "mobile_before": "mobile-install-before.png",
+      "mobile_after": "mobile-install-after.png"
+    }
+  ]
+}
