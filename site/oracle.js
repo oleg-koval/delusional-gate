@@ -20,9 +20,11 @@ const copy = document.querySelector("#copy");
 document.querySelector("#install").onclick = () => {
   reset();
   copy.textContent = "Copy command";
+  stopMirror();
   setup.showModal();
 };
 const example = document.querySelector("#example");
+document.querySelector("#show").onclick = () => example.click();
 const demo = document.querySelector("#demo");
 const title = document.querySelector("h1");
 const letters = [];
@@ -84,6 +86,7 @@ example.onclick = async () => {
   await Promise.allSettled(current.map(animation => animation.finished));
   if (current !== flight || setup.open || demo.open) return;
   if (!flight.length) window.portalAudio?.steer(x, y, 1);
+  stopMirror();
   demo.showModal();
   reset();
 };
@@ -179,6 +182,7 @@ function playback(stop) {
     draw?.();
   }
   document.body.classList.toggle("still", stop);
+  if (mirror?.render) mirrorHint();
   motion.textContent = paused ? "▶" : "Ⅱ";
   motion.setAttribute("aria-label", paused ? "Play" : "Pause");
   cancelAnimationFrame(frame);
@@ -227,7 +231,9 @@ function renderer(gl, image) {
     }`);
   shader(gl.FRAGMENT_SHADER, `#version 300 es
     precision highp float;
-    uniform sampler2D iris;
+    uniform sampler2D iris, live, past1, past2, past3, past4;
+    uniform vec2 crop;
+    uniform float mirrorAge;
     uniform vec2 size, aim;
     uniform float t, variant, gravity;
     uniform vec4 wake[6];
@@ -284,6 +290,39 @@ function renderer(gl, image) {
       vec3 axis = normalize(vec3(1.));
       float hue = phase*.31;
       ink = ink*cos(hue)+cross(axis,ink)*sin(hue)+axis*dot(axis,ink)*(1.-cos(hue));
+      if(mirrorAge > 0. && r < .34){
+        float dream = smoothstep(.7,3.,mirrorAge);
+        vec2 q = p*3.1;
+        float radius = length(q);
+        float theta = a + dream*(.38*sin(radius*5.+t*.6)+dot(aim,q)) + gravity*4.;
+        // Expansion brings the kaleidoscope toward the center without tracking faces.
+        vec2 here = crop*q;
+        vec3 current = texture(live,.5+here).rgb;
+        float still = distance(current,texture(past3,.5+here).rgb);
+        float closer = distance(current,texture(past3,.5+here*.82).rgb);
+        float expansion = smoothstep(.02,.24,still-closer);
+        float facet = abs(mod(theta+.524,1.048)-.524);
+        vec2 glass = radius*vec2(cos(facet),sin(facet))*1.6-vec2(.78,.28);
+        vec2 lens = mix(q,glass,dream*smoothstep(.35,.91,radius+.36*expansion));
+        vec2 coord = .5 + crop*lens*(1.+gravity*1.6);
+        vec3 face = texture(live,coord).rgb;
+        float lum = dot(face,vec3(.299,.587,.114));
+        vec3 fire = .53+.47*cos(vec3(.1,2.1,4.2)+lum*8.+radius*3.+phase);
+        vec3 vision = mix(face,fire*(lum+.35),dream*(.38+.53*smoothstep(.2,.8,radius)));
+        // Difference pairs disappear when movement stops. Each pair curls further inward.
+        for(int i=0;i<4;i++){
+          float age = float(i);
+          vec2 pos = .5 + crop*spin(lens,.12*age)*(1.+age*.16);
+          vec3 delta;
+          if(i==0) delta=texture(live,pos).rgb-texture(past1,pos).rgb;
+          else if(i==1) delta=texture(past1,pos).rgb-texture(past2,pos).rgb;
+          else if(i==2) delta=texture(past2,pos).rgb-texture(past3,pos).rgb;
+          else delta=texture(past3,pos).rgb-texture(past4,pos).rgb;
+          float echo = smoothstep(.10,.75,length(delta));
+          vision += dream*echo*(.55+.45*cos(vec3(.2,2.,4.)+age*1.8))*.72;
+        }
+        ink = mix(ink,vision,1.-smoothstep(.245,.34,r));
+      }
       color = vec4(ink,1.);
     }`);
   gl.linkProgram(program);
@@ -306,6 +345,32 @@ function renderer(gl, image) {
     draw();
   }).catch(error => console.warn("Keeping the low-resolution iris", error));
   const uniform = key => gl.getUniformLocation(program, key);
+  const inputs = ["live","past1","past2","past3","past4"].map(uniform);
+  const age = uniform("mirrorAge"), crop = uniform("crop");
+  // Redraw the last displayed textures at export resolution, without advancing the video.
+  document.querySelector("#photo").onclick = () => {
+    if (!mirror?.render || gl.isContextLost()) return;
+    const portrait = document.createElement("canvas");
+    portrait.width = portrait.height = 1024;
+    const ctx = portrait.getContext("2d");
+    try {
+      // The mirror fades out at radius .34. Keep a narrow ring of the painted iris.
+      canvas.width = canvas.height = 1366;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(size, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      ctx.arc(512, 512, 512, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(canvas, -171, -171);
+    } finally {
+      resize();
+    }
+    const link = document.createElement("a");
+    link.download = "delusional-avatar.png";
+    link.href = portrait.toDataURL("image/png");
+    link.click();
+    privacy.textContent = "Profile photo · 1024 × 1024 PNG";
+  };
   const wake = uniform("wake[0]"), gravity = uniform("gravity");
   const size = uniform("size"), aim = uniform("aim"), t = uniform("t"), variant = uniform("variant");
   return () => {
@@ -316,17 +381,68 @@ function renderer(gl, image) {
     gl.uniform1f(variant, seed);
     gl.uniform4fv(wake, wakes);
     gl.uniform1f(gravity, pull);
+    gl.uniform1f(age, mirror?.render?.(inputs, crop) || 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
 
 function resize() {
-  const ratio = Math.min(devicePixelRatio, 2, 1920 / Math.max(stage.clientWidth, stage.clientHeight));
+  const ratio = Math.min(devicePixelRatio, 2, (mirror?.render ? 960 : 1920) / Math.max(stage.clientWidth, stage.clientHeight));
   canvas.width = Math.round(stage.clientWidth * ratio);
   canvas.height = Math.round(stage.clientHeight * ratio);
   draw();
 }
 
+const camera = document.querySelector("#camera");
+const privacy = document.querySelector("#privacy");
+const notice = privacy.textContent;
+let mirror;
+function mirrorHint() {
+  privacy.textContent = paused ? "Mirror paused · Press ▶ to resume" : "Drag to bend · Hold the mirror to rewrite";
+}
+function stopMirror(message = notice) {
+  if (!mirror) return;
+  const previous = mirror;
+  mirror = null;
+  previous.stream?.getTracks().forEach(track => track.stop());
+  previous.dispose?.();
+  camera.textContent = "Use my camera";
+  camera.setAttribute("aria-pressed", "false");
+  privacy.textContent = message;
+  document.body.classList.remove("mirroring");
+  if (previous.render) resize();
+}
+camera.onclick = async () => {
+  if (mirror) return stopMirror();
+  const session = mirror = {};
+  camera.textContent = "Cancel";
+  camera.setAttribute("aria-pressed", "true");
+  privacy.textContent = "Waiting for camera permission…";
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}, audio:false
+    });
+    if (session !== mirror) return stream.getTracks().forEach(track => track.stop());
+    session.stream = stream;
+    camera.textContent = "Stop camera";
+    stream.getVideoTracks()[0].onended = () => {
+      if (session === mirror) stopMirror("Camera disconnected");
+    };
+    privacy.textContent = "Starting the mirror…";
+    const {start} = await import("./mirror.js");
+    if (session !== mirror) return;
+    await start(session, canvas.getContext("webgl2"), () => paused);
+    if (session !== mirror) return;
+    document.body.classList.add("mirroring");
+    mirrorHint();
+    resize();
+  } catch (error) {
+    if (session === mirror) stopMirror(error.name === "NotAllowedError" ?
+      "Camera blocked. The demo still works." : "Camera unavailable. Try the demo.");
+  }
+};
+window.addEventListener("pagehide", () => stopMirror());
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopMirror(); });
 playback(paused);
 const art = new Image();
 art.src = "iris-small.webp";
@@ -334,6 +450,10 @@ art.decode().then(() => {
   const gl = canvas.getContext("webgl2", {alpha:false});
   if (!gl) throw Error("WebGL 2 unavailable");
   draw = renderer(gl, art);
+  if (navigator.mediaDevices?.getUserMedia) {
+    camera.hidden = privacy.hidden = false;
+    canvas.addEventListener("webglcontextlost", () => stopMirror());
+  }
   new ResizeObserver(resize).observe(stage);
   resize();
   playback(paused);
