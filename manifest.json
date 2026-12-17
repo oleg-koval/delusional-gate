@@ -1,0 +1,20 @@
+{
+  "before": "5c48e609163186615052304dcbc3ed901f1493da",
+  "after": "95a8911467cd0057fcfeeb363ace9694c64a9a48",
+  "parts": [
+    {
+      "name": "Skill introduction",
+      "desktop_before": "desktop-before.png",
+      "desktop_after": "desktop-after.png",
+      "mobile_before": "mobile-before.png",
+      "mobile_after": "mobile-after.png"
+    },
+    {
+      "name": "Prompt and rewrite",
+      "desktop_before": "desktop-example-before.png",
+      "desktop_after": "desktop-example-after.png",
+      "mobile_before": "mobile-example-before.png",
+      "mobile_after": "mobile-example-after.png"
+    }
+  ]
+}
