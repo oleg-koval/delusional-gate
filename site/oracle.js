@@ -11,10 +11,79 @@ let draw;
 const setup = document.querySelector("#setup");
 const copy = document.querySelector("#copy");
 document.querySelector("#install").onclick = () => {
+  reset();
   copy.textContent = "Copy command";
   setup.showModal();
 };
-document.querySelector("#example").onclick = () => document.querySelector("#demo").showModal();
+const example = document.querySelector("#example");
+const demo = document.querySelector("#demo");
+const title = document.querySelector("h1");
+const letters = [];
+for (const node of [...title.childNodes]) {
+  if (node.nodeType !== Node.TEXT_NODE) continue;
+  node.replaceWith(...Array.from(node.data, char => {
+    const letter = document.createElement("span");
+    letter.textContent = char === " " ? "\u00a0" : char;
+    letters.push(letter);
+    return letter;
+  }));
+}
+const orbit = document.querySelector("#orbit");
+letters.forEach((letter, i) => {
+  const glyph = document.createElement("i");
+  glyph.textContent = letter.textContent;
+  glyph.style.setProperty("--angle", (102 + i * 7) + "deg");
+  glyph.style.setProperty("--radius", "calc(" + (23 + i * i * .085) + " * var(--u))");
+  glyph.style.fontSize = "calc(" + (1.2 + i * .21) + " * var(--u))";
+  orbit.append(glyph);
+});
+
+let flight = [];
+const reset = () => {
+  flight.forEach(animation => animation.cancel());
+  flight = [];
+};
+function launch() {
+  if (paused || reduced.matches || flight.length) return;
+  const box = example.getBoundingClientRect();
+  const vanish = box.top + box.height * .91;
+  flight = letters.map((letter, i) => {
+    const rect = letter.getBoundingClientRect();
+    const dx = innerWidth / 2 - rect.left - rect.width / 2;
+    const dy = vanish - rect.top - rect.height / 2;
+    return letter.animate(Array.from({length: 32}, (_, j) => {
+      const f = j / 31, angle = f * 5, r = 1 - f;
+      const left = dx - r * (dx * Math.cos(angle) - dy * Math.sin(angle));
+      const top = dy - r * (dx * Math.sin(angle) + dy * Math.cos(angle));
+      return {transform: `translate(${left}px,${top}px) rotate(${angle}rad) scale(${r})`};
+    }), {duration: 720, delay: i * 22, fill:"forwards"});
+  });
+  flight.push(canvas.animate([{transform:"scale(1)"},{transform:"scale(2.6)"}],
+    {duration:1100, easing:"ease-in", fill:"forwards"}));
+}
+example.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  example.setPointerCapture(event.pointerId);
+  launch();
+};
+example.onpointercancel = reset;
+window.addEventListener("blur", reset);
+example.oncontextmenu = event => event.preventDefault();
+example.onclick = async () => {
+  launch();
+  const current = flight;
+  await Promise.allSettled(current.map(animation => animation.finished));
+  if (current !== flight || setup.open || demo.open) return;
+  demo.showModal();
+  reset();
+};
+document.addEventListener("keydown", event => { if (event.key === "Escape") reset(); });
+document.querySelector("#try").onclick = () => {
+  demo.close();
+  const install = document.querySelector("#install");
+  install.focus();
+  install.click();
+};
 copy.onclick = async () => {
   const command = document.querySelector("#command").textContent;
   try {
@@ -83,6 +152,9 @@ function tick(now) {
 
 function playback(stop) {
   paused = stop;
+  if (stop) reset();
+  document.body.classList.toggle("still", stop);
+  example.querySelector("b").textContent = stop || reduced.matches ? "Show rewrite" : "Hold to rewrite";
   motion.textContent = paused ? "▶" : "Ⅱ";
   motion.setAttribute("aria-label", paused ? "Play" : "Pause");
   cancelAnimationFrame(frame);
@@ -107,7 +179,7 @@ document.querySelector("#share").onclick = async () => {
   try {
     await navigator.clipboard.writeText(location.href);
     hint.textContent = "Link copied";
-    setTimeout(() => { hint.textContent = "Drag the pupil · ↑ Dive"; }, 1800);
+    setTimeout(() => { hint.textContent = "A prompt skill for Claude Code + Codex"; }, 1800);
   } catch {
     window.prompt("Copy this scene link", location.href);
   }
@@ -136,39 +208,24 @@ function renderer(gl, image) {
     uniform float t, variant;
     out vec4 color;
     void main(){
-      vec2 p = (gl_FragCoord.xy - size*.5)*vec2(1.,-1.) / max(size.x/1570.,size.y/755.);
+      vec2 p = (gl_FragCoord.xy - size*.5)*vec2(1.,-1.) / min(size.y,size.x*1.42);
       float phase = (variant-37.)*2.39996;
-      vec2 gaze = aim*vec2(165.,110.) + 9.*vec2(sin(t*.61),sin(t*.42));
-      float zoom = 1. + 3.8*pow(max(0.,-aim.y), 2.);
-      vec2 q = (p-gaze)/zoom;
-      p = q+gaze;
-      float r = length(q);
-      float a = atan(q.y,q.x+.0001);
-      float falloff = 1.-smoothstep(135.,360.,r);
-      vec2 uv = p-gaze*falloff;
-      float wave = .14*sin(.9*t+r*.018+phase)+.055*sin(7.*a+.5*t);
-      uv += vec2(-q.y,q.x)*wave*falloff;
-      uv *= 1.-.19*falloff;
-      vec3 ink = texture(iris,(uv+vec2(850.,456.))/vec2(1672.,941.)).rgb;
-      if(r<157.){
-        // A ray into a corrugated tube. Each ring recedes towards the vanishing point.
-        vec2 ray = q/150. - aim*.27*(1.-smoothstep(0.,152.,r));
-        float d = max(.001,length(ray));
-        float theta = atan(ray.y,ray.x+.0001);
-        float z = -log(d);
-        float angle = theta + z*.72 + t*.18 + phase;
-        float ribs = cos(10.*angle+2.*sin(3.*angle+phase));
-        float depth = z*3.4 + t*.48 + .22*ribs;
-        float arch = abs(fract(depth)-.5);
-        float edge = exp(-arch*50.);
-        vec2 sampleAt = vec2(cos(angle),sin(angle))*(240.+80.*sin(depth*6.283));
-        vec3 marble = texture(iris,(sampleAt+vec2(850.,456.))/vec2(1672.,941.)).rgb;
-        vec3 gold = vec3(1.,.69,.32);
-        vec3 tunnel = vec3(.035,.012,.09) + marble*(.24+.19*ribs) + gold*edge*.94;
-        tunnel *= smoothstep(.01,.24,d);
-        tunnel += vec3(.95,.78,1.)*(.018/(d+.005));
-        ink = mix(tunnel,ink,smoothstep(138.,157.,r));
-      }
+      float r = length(p);
+      float a = atan(p.y,p.x+.0001);
+      float flow = smoothstep(.23,.36,r)*(1.-smoothstep(.38,.57,r));
+      float ripple = sin(t*.67+phase+34.*r)+.32*sin(a*8.+t);
+      vec2 uv = p + flow*(vec2(-p.y,p.x)*.052*ripple - aim*.074);
+      uv -= aim*.025*(1.-smoothstep(.16,.27,r));
+      if(abs(uv.y)>.36) uv.y=sign(uv.y)*(.36+.17*(1.-exp(-5.88*(abs(uv.y)-.36))));
+      vec3 ink = texture(iris,uv/vec2(1.6,1.067)+.5).rgb;
+      // Project sparks from successive depths along the golden corridor.
+      vec2 ray = p - vec2(.0,.211) + aim*.025;
+      float depth = -log(max(.001,length(ray)));
+      float angle = atan(ray.y,ray.x+.0001);
+      float dust = pow(max(0.,cos(47.*angle+phase+sin(angle*13.))),54.);
+      float spark = pow(max(0.,cos(depth*7.+t*1.7+sin(angle*21.)*5.)),22.);
+      ink += vec3(1.,.72,.26)*dust*spark*(1.-smoothstep(.02,.19,length(ray)));
+      ink *= 1.-.85*smoothstep(.48,.78,abs(p.y));
       vec3 axis = normalize(vec3(1.));
       float hue = phase*.31;
       ink = ink*cos(hue)+cross(axis,ink)*sin(hue)+axis*dot(axis,ink)*(1.-cos(hue));
@@ -179,6 +236,9 @@ function renderer(gl, image) {
   gl.useProgram(program);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) {
+    gl.texParameteri(gl.TEXTURE_2D, wrap, gl.MIRRORED_REPEAT);
+  }
   gl.generateMipmap(gl.TEXTURE_2D);
   const uniform = key => gl.getUniformLocation(program, key);
   const size = uniform("size"), aim = uniform("aim"), t = uniform("t"), variant = uniform("variant");
@@ -213,6 +273,7 @@ art.decode().then(() => {
   document.querySelector("nav").hidden = true;
   document.querySelector("#share").hidden = true;
   canvas.hidden = true;
+  playback(true);
   motion.hidden = true;
-  hint.textContent = "Enable WebGL 2 for the interactive view";
+  hint.textContent = "A prompt skill for Claude Code + Codex";
 });
