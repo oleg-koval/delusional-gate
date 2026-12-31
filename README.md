@@ -134,6 +134,25 @@ Print and RPC modes cannot approve the candidate.
 3. Trust the project, then run `/hooks` once in Codex and trust the `UserPromptSubmit` hook. New or
    changed hooks are skipped until trusted.
 
+## Install telemetry
+
+`npx skills add` runs the [skills CLI](https://github.com/vercel-labs/skills), which sends
+anonymous install telemetry to [skills.sh](https://skills.sh) to rank skills on its leaderboard. An install event contains the
+repository name, skill names and file paths, target agents, the agent running the CLI if detected,
+global or project scope, CLI version and whether it ran in CI.
+
+To opt out, set `DISABLE_TELEMETRY=1` when you install:
+
+```sh
+DISABLE_TELEMETRY=1 npx skills add oleg-koval/delusional-gate
+```
+
+`DO_NOT_TRACK=1` works too. Add `export DISABLE_TELEMETRY=1` to your shell profile to opt out of
+every install. Either variable also skips the CLI's security audit lookup.
+
+The other install methods do not use this CLI. [How it works](#how-it-works) covers what the hook
+sends to Jev; these variables do not change that.
+
 ## First run: the Jev key
 
 The hook needs a TypeSafe Jev key to score a prompt. The skill does not.
