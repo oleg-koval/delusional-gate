@@ -18,7 +18,7 @@ jobs:
   tier1:
     # The workflow SHA and image digest come from one SkillEvaluator release (1.5.0).
     # Dependabot bumps only the SHA; take both from `skillevaluator ci init --mode preview`.
-    uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@f6b4357ef8d2f0fa13642cccf7db324cb0d4a7d2
+    uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@54511aaf6cc45d29ba01c19478c536e8de55355c
     with:
       image: ghcr.io/nvidia/skillevaluator-tier1@sha256:5c75c7fbb74be9a5c38648031a15a29c6e7ac8a79234cb8c37edfa1ae580e011
       paths: skills
